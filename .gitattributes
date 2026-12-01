@@ -1,6 +1,6 @@
-# A file a script or tool writes is marked linguist-generated, so the Size cap (ci-workflows
-# `size-cap/size-cap.mjs`) and umbrella `scripts/split-tickets/rank.mjs` skip it; a file written
-# by hand never is.
+# Mark linguist-generated only a file that a script or tool writes, never a file written by hand.
+# Umbrella `scripts/split-tickets/rank.mjs` skips a marked file. This repo runs no Size cap yet.
+# When it does, ci-workflows `size-cap/size-cap.mjs` skips a marked file too.
 pnpm-lock.yaml linguist-generated
 # `pnpm generate:types` (openapi-typescript) writes it, as its own header says.
 packages/shared/src/types/api.ts linguist-generated
