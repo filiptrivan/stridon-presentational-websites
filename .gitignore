@@ -46,3 +46,6 @@ pnpm-debug.log*
 
 # vercel link / CLI state
 .vercel
+
+# TypeScript incremental build record: tsc writes it, and no build reads it from git
+*.tsbuildinfo

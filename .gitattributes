@@ -1,0 +1,9 @@
+# A file a script or tool writes is marked linguist-generated, so the Size cap (ci-workflows
+# `size-cap/size-cap.mjs`) and umbrella `scripts/split-tickets/rank.mjs` skip it; a file written
+# by hand never is.
+pnpm-lock.yaml linguist-generated
+# `pnpm generate:types` (openapi-typescript) writes it, as its own header says.
+packages/shared/src/types/api.ts linguist-generated
+# A design tool's export of each company logo (Figma's `fill="none"` root, or vecta.io's nano),
+# never written by hand. Marked by folder, so a new logo export takes the mark too.
+apps/*/public/companies/svgs/*.svg linguist-generated
