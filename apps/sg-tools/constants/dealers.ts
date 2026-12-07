@@ -235,4 +235,15 @@ export const DEALERS: Dealer[] = [
     category: "dealer",
     coordinates: { lat: 44.8479396, lng: 20.3710667 },
   },
+  {
+    id: "tim-komerc",
+    name: "Tim Komerc",
+    address: "Paunova 8",
+    city: "Beograd",
+    phone: "011/3984-584",
+    email: "tim.1@mts.rs",
+    website: "https://www.timkomerc.rs/",
+    category: "dealer",
+    coordinates: { lat: 44.759211, lng: 20.475917 },
+  },
 ];
