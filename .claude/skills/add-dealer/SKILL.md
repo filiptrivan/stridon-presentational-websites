@@ -53,7 +53,7 @@ For a dealer who **moved**: which dealer, the new address and the new Google Map
 
 For a dealer to **remove**: find it with `list --find "<name>"`, show the requester the exact entry and ask: "Uklanjam <name>, <address>, <city> sa <oba sajta / DCK / SG TOOLS>. Da li je to taj diler?" Run `remove` only after a clear yes. If several entries match (a chain), list them with addresses and let the requester pick; never pick or guess the id yourself.
 
-Then `node .claude/skills/add-dealer/scripts/dealers.mjs list --find "<name>"`. Adding a dealer that is already on the map: ask whether it moved. Note `newId` (or the existing id when moving).
+Then `node .claude/skills/add-dealer/scripts/dealers.mjs list --find "<name>"`. Adding a dealer that is already on the requested site: ask whether it moved. A dealer only on the other site is added with `add` and its address there, without a link: the script copies that entry. Note `newId` (or the existing id when moving).
 
 **3. Branch.** `git fetch <remote> main`, then `git switch -c dealers/<id> <remote>/main` (`dealers/remove-<id>` for a removal); `<branch>` is now that branch. If that fails (local changes), stop and tell the requester. With `cloud: true` (Claude Code on the web) do not create a branch: `git push` works only on the session's own branch, so stay on `branch` (one dealer per session).
 
@@ -69,6 +69,8 @@ What comes back:
 - `ok: true`: written and verified. Show `warnings` (another dealer within 50 m, a similar name, a website switched from http:// to https://) and ask before going on if one of them may mean the dealer is already there. After `remove`, `removed` is the entry taken out, for the PR text.
 - `code: not_found` (remove): the id is not on the map. A dealer whose own PR is still open is not on the map yet: wait until it is live, or ask Filip.
 - `code: already_on_map`: the same shop is already listed; tell the requester where (`existing`) and stop.
+- `pin.copiedFrom` set: the dealer was on the other site and is copied from there as it is (pin, phone, email, website). Say so to the requester.
+- `code: differs_from_other_site`: the dealer is on the other site, and the `fields` the requester gave differ from that entry. Rerun without them; changing them is Filip's (rule 6).
 - `code: name_taken`: another shop with the same name is on the map (a chain). Ask: "Na mapi već postoji <name> na adresi <existing>. Da li je ovo nova radnja istog lanca?" On yes, rerun with `--id <suggestedId>` (the name on the map stays the same).
 - `code: id_reserved`: the id from the name belongs to a service centre. Rerun with `--id <suggestedId>` without asking (the name on the map stays the same).
 - `code: bad_link`, `link_required`, `office_not_found`: pass `error` to the requester and wait for a new link, then rerun.

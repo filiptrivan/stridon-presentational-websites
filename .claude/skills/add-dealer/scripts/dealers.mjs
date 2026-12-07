@@ -25,6 +25,7 @@ import {
   removeEntry,
   checkEntry,
   classifyChange,
+  planAdd,
   serviceIds,
   FIELD_ORDER,
 } from "./lib/dealers-io.mjs";
@@ -216,43 +217,59 @@ async function cmdAdd() {
   const id = contact.id ?? slugify(name);
   const address = [input.street, input.numberRaw].filter(Boolean).join(" ");
 
-  // The id must be free on both sites (service centres included) before anything is looked up.
+  // The id must be free on the sites written (service centres included) before anything is looked
+  // up; a dealer only on the other site is copied from there as it is (planAdd).
   const { bySite } = readDealers();
   const services = Object.values(reservedIds()).flat();
   const taken = new Set([...Object.values(bySite).flat().map((d) => d.id), ...services]);
-  const holders = Object.entries(bySite).flatMap(([site, list]) => list.filter((d) => d.id === id).map((d) => ({ site, name: d.name, address: d.address ?? "", city: d.city ?? "" })));
-  if (holders.length) {
-    const sameShop = holders.find((h) => simple(h.address) === simple(address) && simple(h.city) === simple(input.place));
-    if (sameShop) fail(`Ova radnja je već na mapi (${sameShop.site}: ${sameShop.address}, ${sameShop.city}).`, { code: "already_on_map", existing: holders });
+  const warnings = [];
+  const website = normalizeWebsite(contact.website, warnings);
+  const plan = planAdd(bySite, sites, { id, name, address, city: input.place, category, phone: contact.phone, email: contact.email, website });
+  if (plan.kind === "already_on_map") {
+    const here = plan.existing.find((h) => sites.includes(h.site));
+    fail(`Ova radnja je već na mapi (${here.site}: ${here.address}, ${here.city}).`, { code: "already_on_map", existing: plan.existing });
+  }
+  if (plan.kind === "name_taken") {
+    const [first] = plan.existing;
     const suggestedId = freeId(id, input, taken);
-    fail(`Već postoji diler „${holders[0].name}“ na drugoj adresi (${holders[0].site}: ${holders[0].address}, ${holders[0].city}). Ako je ovo druga radnja istog lanca, ponovi sa --id ${suggestedId}.`, {
+    fail(`Već postoji diler „${first.name}“ na drugoj adresi (${first.site}: ${first.address}, ${first.city}). Ako je ovo druga radnja istog lanca, ponovi sa --id ${suggestedId}.`, {
       code: "name_taken",
       suggestedId,
-      existing: holders,
+      existing: plan.existing,
     });
   }
-  if (services.includes(id)) {
+  if (plan.kind === "differs_from_other_site") {
+    fail(`Diler je već na sajtu ${plan.from} i prepisuje se odande, a ${plan.fields.join(", ")} se razlikuje. Podatke dilera menja Filip; ponovi bez tih podataka.`, {
+      code: "differs_from_other_site",
+      fields: plan.fields,
+      existing: plan.entry,
+    });
+  }
+  if (plan.kind === "new" && services.includes(id)) {
     const suggestedId = freeId(id, input, taken);
     fail(`Id „${id}“ već ima ovlašćeni servis na DCK mapi. Ponovi sa --id ${suggestedId}.`, { code: "id_reserved", suggestedId });
   }
 
-  const pin = await pinFor(input, category);
-  const warnings = [];
-  const entry = {
-    id,
-    name,
-    address,
-    city: input.place,
-    phone: contact.phone,
-    email: contact.email,
-    website: normalizeWebsite(contact.website, warnings),
-    category,
-    coordinates: { lat: pin.lat, lng: pin.lng },
-  };
+  const pin = plan.kind === "copy" ? { ...plan.entry.coordinates, copiedFrom: plan.from } : await pinFor(input, category);
+  const entry =
+    plan.kind === "copy"
+      ? plan.entry
+      : {
+          id,
+          name,
+          address,
+          city: input.place,
+          phone: contact.phone,
+          email: contact.email,
+          website,
+          category,
+          coordinates: { lat: pin.lat, lng: pin.lng },
+        };
   for (const k of Object.keys(entry)) if (entry[k] === undefined) delete entry[k];
 
   const own = checkEntry(entry, { strict: true });
-  warnings.push(...own.warnings, ...nearbyWarnings(bySite, pin));
+  // A copy sits on its own pin on the other site; that is not a neighbour.
+  warnings.push(...own.warnings, ...nearbyWarnings(bySite, pin, plan.kind === "copy" ? id : undefined));
   for (const site of sites) {
     const same = bySite[site].find((d) => d.id !== entry.id && similarity(d.name, entry.name) >= 0.85);
     if (same) warnings.push(`${site}: postoji sličan diler „${same.name}“ (${same.address ?? ""}, ${same.city ?? ""}); proveri da nije isti`);
