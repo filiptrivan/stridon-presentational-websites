@@ -1,0 +1,13 @@
+diff --git a/.github/workflows/test.yml b/.github/workflows/test.yml
+index e4158a6..cc626ba 100644
+--- a/.github/workflows/test.yml
++++ b/.github/workflows/test.yml
+@@ -62,6 +62,8 @@ jobs:
+       - run: pnpm test
+ 
+   integration:
++    # Its secrets live in the `base` Environment, which only the Base branch may use (umbrella ADR 0295 decision 7).
++    environment: base
+     name: Integration tests
+     needs: unit
+     # Runs on a push to main (our change) and on the nightly schedule (drift). Skipped on PRs:
