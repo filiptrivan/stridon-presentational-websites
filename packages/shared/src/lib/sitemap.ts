@@ -13,8 +13,11 @@ import {
  *
  * No entry carries a lastModified. Google reads lastmod only when it is
  * "consistently and verifiably accurate" (Search Central, "Build and submit a
- * sitemap"), and no date here is: the render time is the same on every entry,
- * and the PACMS ModifiedAt is a row-touch stamp that a bulk save moves.
+ * sitemap", read 2026-12-07). A false date teaches it to ignore the field.
+ * The render time is the same on every entry. SitemapProductsByBrand and
+ * SitemapTags carry only PACMS ModifiedAt, a row-touch stamp that a bulk save
+ * moves (pa-cms#1106). They do not carry LastCrawlerVisibleChangeAt, the date
+ * that prodavnicaalata.rs gives its products.
  */
 export async function catalogSitemap({
   staticPages,

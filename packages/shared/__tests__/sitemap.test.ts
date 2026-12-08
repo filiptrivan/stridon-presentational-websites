@@ -28,9 +28,7 @@ describe("catalogSitemap", () => {
     expect(getSitemapTags).not.toHaveBeenCalled();
   });
 
-  // Google reads lastmod only when it is accurate, and a false one teaches it to
-  // ignore the field. No source here is accurate: a render time, or a PACMS
-  // row-touch stamp that a bulk save moves. So no entry carries one.
+  // Why: see catalogSitemap's doc comment.
   it("gives no entry a lastModified", async () => {
     const entries = await catalogSitemap({ staticPages: ["/"], tags: true });
     expect(entries).toHaveLength(4);
