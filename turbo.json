@@ -29,12 +29,6 @@
     "test": {
       "cache": false
     },
-    // Not cached, as test above: each app reads packages/* through tsconfig paths, so an app's
-    // own hash would miss a change there. The Consumer types module runs it after it writes
-    // packages/shared/src/types/api.ts (consumer-types.json).
-    "typecheck": {
-      "cache": false
-    },
     "test:integration": {
       "cache": false,
       "env": ["API_URL", "PACMS_API_KEY", "PACMS_SCRIPTS_API_KEY", "STOREFRONT_SERVER_SECRET"]

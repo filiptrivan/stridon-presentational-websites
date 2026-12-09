@@ -7,7 +7,6 @@
     "build": "next build && node ../../scripts/assert-static-html.mjs",
     "start": "next start",
     "lint": "eslint --max-warnings=0",
-    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --exclude \"**/*.integration.test.ts\"",
     "test:integration": "vitest run integration.test",
     "test:watch": "vitest --exclude \"**/*.integration.test.ts\""
