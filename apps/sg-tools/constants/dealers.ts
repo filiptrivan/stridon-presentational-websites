@@ -246,4 +246,12 @@ export const DEALERS: Dealer[] = [
     category: "dealer",
     coordinates: { lat: 44.759211, lng: 20.475917 },
   },
+  {
+    id: "humax",
+    name: "Humax",
+    address: "Belfortska 24",
+    city: "Beograd",
+    category: "online",
+    coordinates: { lat: 44.8091459, lng: 20.3530415 },
+  },
 ];
