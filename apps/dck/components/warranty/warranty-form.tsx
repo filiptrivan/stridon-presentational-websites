@@ -61,10 +61,10 @@ const WarrantyForm = () => {
   const [fileName, setFileName] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // The form id lets PACMS save one registration for each filled form, so a double tap or a
-  // retry makes no second one. It is made at the first submit, not in render: a value made in
-  // render differs between the server and the browser. A failed submit keeps it; a successful
-  // one clears it, so the next registration gets a new id.
+  // PACMS saves one registration for each form id. So a double tap or a retry makes no
+  // second one. The form makes the id at the first submit, not in render. A value made in
+  // render differs between the server and the browser. A failed submit keeps the id. A
+  // successful submit clears it, so the next registration gets a new id.
   const formIdRef = useRef<string | null>(null);
 
   const [bounds, setBounds] = useState<{

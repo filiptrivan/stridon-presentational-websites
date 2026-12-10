@@ -3,9 +3,11 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Controller, type Control } from "react-hook-form";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import type { WarrantyFormData } from "../lib/schemas/warranty";
 import { PNG_1X1 } from "./fixtures/png";
+import { TEST_SERIAL_PREFIX } from "./fixtures/warranty";
 
 vi.mock("../app/produzetak-garancije/actions", () => ({
   submitWarrantyRegistration: vi.fn(),
@@ -39,7 +41,8 @@ import WarrantyForm from "../components/warranty/warranty-form";
 
 const submit = vi.mocked(submitWarrantyRegistration);
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+// The server action accepts a form id only when it is a UUID (warrantyServerSchema).
+const isUuid = (value: unknown) => z.uuid().safeParse(value).success;
 
 async function fillForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("Ime"), "Test");
@@ -47,7 +50,7 @@ async function fillForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("E-mail"), "user@example.com");
   await user.type(screen.getByLabelText("Broj telefona"), "0601234567");
   await user.click(screen.getByRole("button", { name: "Izaberi test proizvod" }));
-  await user.type(screen.getByLabelText("Serijski broj alata"), "SN-TEST-123");
+  await user.type(screen.getByLabelText("Serijski broj alata"), `${TEST_SERIAL_PREFIX}123`);
 
   await user.click(screen.getByRole("button", { name: "Datum kupovine" }));
   // react-day-picker names today's button "Today, <date>"; today is inside the warranty window.
@@ -74,8 +77,8 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-// A cold run of one test took 2 s of the 5 s default (jsdom, typing, the calendar), and turbo
-// runs the workspaces' suites in parallel.
+// A cold run of one test took 2 s of the 5 s default (jsdom, typing, the calendar).
+// Turbo also runs the workspaces' suites in parallel.
 describe("WarrantyForm form id", { timeout: 15_000 }, () => {
   it("sends the same form id with two submits of one filled form", async () => {
     submit.mockResolvedValue({ success: false, error: "Pokušaj ponovo." });
@@ -89,7 +92,7 @@ describe("WarrantyForm form id", { timeout: 15_000 }, () => {
     await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
 
     const [first, second] = sentFormIds();
-    expect(first).toMatch(UUID);
+    expect(isUuid(first)).toBe(true);
     expect(second).toBe(first);
   });
 
@@ -108,8 +111,8 @@ describe("WarrantyForm form id", { timeout: 15_000 }, () => {
     await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
 
     const [first, second] = sentFormIds();
-    expect(first).toMatch(UUID);
-    expect(second).toMatch(UUID);
+    expect(isUuid(first)).toBe(true);
+    expect(isUuid(second)).toBe(true);
     expect(second).not.toBe(first);
   });
 });
