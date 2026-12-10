@@ -27,6 +27,7 @@ export const DEFAULT_PURCHASE_DATE = YESTERDAY_UTC;
 export const TEST_SERIAL_PREFIX = "SN-TEST-";
 
 export type WarrantyFormDataOverrides = {
+  formId?: string;
   firstName?: string;
   lastName?: string;
   email?: string;
@@ -46,6 +47,8 @@ export function buildWarrantyFormData(
   const set = (key: string, value: string | undefined, fallback: string) => {
     fd.append(key, value ?? fallback);
   };
+  // A new id for each build, so each submit is its own registration, as each filled form is.
+  set("formId", overrides.formId, crypto.randomUUID());
   set("firstName", overrides.firstName, "Test");
   set("lastName", overrides.lastName, "User");
   set("email", overrides.email, "user@example.com");
