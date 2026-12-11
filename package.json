@@ -12,8 +12,7 @@
     "test": "turbo test",
     "typecheck": "turbo typecheck",
     "test:integration": "turbo test:integration",
-    "preflight": "turbo lint test",
-    "generate:types": "openapi-typescript http://localhost:5000/swagger/storefront/swagger.json -o packages/shared/src/types/api.ts"
+    "preflight": "turbo lint test"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -23,7 +22,6 @@
     ]
   },
   "devDependencies": {
-    "openapi-typescript": "^7.13.0",
     "turbo": "^2"
   },
   "dependencies": {

@@ -24,6 +24,13 @@ const {
 const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
 
+// openapi-fetch sends one Request, with the options it does not know (`next`)
+// set on it, where Next's patched fetch reads them.
+const sentRequest = (fetchMock: ReturnType<typeof vi.fn>) =>
+  fetchMock.mock.calls[0][0] as Request & {
+    next?: { revalidate?: number; tags?: string[] };
+  };
+
 const timeoutError = () =>
   new DOMException("The operation was aborted due to timeout", "TimeoutError");
 
@@ -37,13 +44,20 @@ describe("apiFetch availability failures", () => {
   });
 
   it("aborts the request on a budget rather than waiting on the socket", async () => {
+    // A Request always has a signal, so the check is that the budget's abort
+    // reaches the one sent.
+    const budget = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(budget.signal);
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse([]));
     vi.stubGlobal("fetch", fetchMock);
 
     await getCategories();
+    timeout.mockRestore();
 
-    const init = fetchMock.mock.calls[0][1] as RequestInit;
-    expect(init.signal).toBeInstanceOf(AbortSignal);
+    const { signal } = sentRequest(fetchMock);
+    expect(signal.aborted).toBe(false);
+    budget.abort();
+    expect(signal.aborted).toBe(true);
   });
 
   // The cache is the fetch Data Cache, so the policy travels on the request.
@@ -62,10 +76,7 @@ describe("apiFetch availability failures", () => {
 
       await call();
 
-      const init = fetchMock.mock.calls[0][1] as RequestInit & {
-        next?: { revalidate?: number; tags?: string[] };
-      };
-      expect(init.next).toEqual({ revalidate, tags: [tag] });
+      expect(sentRequest(fetchMock).next).toEqual({ revalidate, tags: [tag] });
     },
   );
 
@@ -118,8 +129,7 @@ describe("FilteredProducts narrowing", () => {
       .mockResolvedValue(jsonResponse({ data: [], totalRecords: 0 }));
     vi.stubGlobal("fetch", fetchMock);
     await call();
-    const init = fetchMock.mock.calls[0][1] as RequestInit;
-    return JSON.parse(init.body as string);
+    return sentRequest(fetchMock).json();
   };
 
   afterEach(() => {
@@ -130,6 +140,7 @@ describe("FilteredProducts narrowing", () => {
     expect(await bodyOf(() => getFilteredProducts(0, 24, "critical"))).toEqual({
       brandSlugs: ["dck"],
       tagSlugs: [],
+      attributeFilters: [],
       first: 0,
       rows: 24,
     });
@@ -141,6 +152,7 @@ describe("FilteredProducts narrowing", () => {
     ).toEqual({
       brandSlugs: ["dck"],
       tagSlugs: [],
+      attributeFilters: [],
       categorySlug: "kutije-za-alat",
       first: 24,
       rows: 24,
@@ -151,6 +163,7 @@ describe("FilteredProducts narrowing", () => {
     expect(await bodyOf(() => getFilteredProductsByTag("dck-58", 0, 12, "critical"))).toEqual({
       brandSlugs: ["dck"],
       tagSlugs: ["dck-58"],
+      attributeFilters: [],
       first: 0,
       rows: 12,
     });

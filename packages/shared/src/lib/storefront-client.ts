@@ -1,4 +1,8 @@
-// The one place a server of these sites sends a Storefront API request (umbrella ADR 0241).
+// The one place a server of these sites makes a Storefront API client (umbrella ADR 0241, ADR
+// 0299). Each call goes through `storefrontApi()`, an `openapi-fetch` client typed from the
+// generated `paths` (`../types/api`), as in pa-storefront. So a route or a field that pa-cms
+// removes fails the type check at the call that uses it. The Consumer types module writes those
+// types from the description that production runs (`consumer-types.json` at the repo's root).
 // The lint rule `packages/shared/eslint/storefront-address.mjs` refuses a Storefront API address
 // in any other file, except a test.
 //
@@ -17,6 +21,10 @@
 //
 // Kept free of React and @brand/config, so a dck route handler or server action can import it
 // without a brand slug at module load.
+
+import createClient, { type Client } from "openapi-fetch";
+
+import type { paths } from "../types/api";
 
 const STOREFRONT_SERVER_SECRET_ENV = "STOREFRONT_SERVER_SECRET";
 const SCRIPTS_API_KEY_ENV = "PACMS_SCRIPTS_API_KEY";
@@ -42,8 +50,7 @@ export type StorefrontCredentialOptions = {
 };
 
 /**
- * The credential headers of a Storefront API call. A test suite that keeps its own `fetch`
- * takes its headers from here. Throws when there is no credential.
+ * The credential headers of a Storefront API call. Throws when there is no credential.
  */
 export function storefrontCredentialHeaders(
   options: StorefrontCredentialOptions = {},
@@ -61,52 +68,58 @@ export function storefrontCredentialHeaders(
 }
 
 /**
- * Sends one request to the Storefront API with its credential. `path` starts with
- * `/api/Storefront/`. Rejects, with no request sent, when API_URL or the credential is missing.
+ * A client of the Storefront API, with the credential on each request it sends. Throws, with no
+ * request sent, when API_URL or the credential is missing.
+ *
+ * Made at each call, which costs nothing: so env is read at each call, and the client takes the
+ * global `fetch` that is in place then (Next's patched fetch, or a test's stub). Next reads a
+ * `next: { revalidate, tags }` option from the Request that openapi-fetch sends, so a read
+ * keeps its Data Cache policy.
  */
-export async function storefrontFetch(
-  path: string,
-  init: RequestInit & { next?: { revalidate?: number; tags?: string[] } } = {},
+export function storefrontApi(
   options: StorefrontCredentialOptions = {},
-): Promise<Response> {
+): Client<paths> {
   const apiUrl = process.env.API_URL;
   if (!apiUrl) throw new Error("API_URL is required");
 
-  const credentialHeaders = storefrontCredentialHeaders(options);
-  return fetch(`${apiUrl}${path}`, {
-    ...init,
-    headers: {
-      ...(init.headers as Record<string, string> | undefined),
-      ...credentialHeaders,
-    },
+  return createClient<paths>({
+    baseUrl: apiUrl,
+    headers: storefrontCredentialHeaders(options),
   });
 }
 
 /** dck's product search: the product autocomplete, uncached, bounded by `signal`. */
-export function fetchProductsAutocompleteByBrand(
+export async function fetchProductsAutocompleteByBrand(
   q: string,
   brandSlug: string,
   signal: AbortSignal,
-): Promise<Response> {
-  return storefrontFetch(
-    `/api/Storefront/ProductsAutocompleteByBrand?q=${encodeURIComponent(q)}&brandSlug=${encodeURIComponent(brandSlug)}`,
-    { cache: "no-store", signal },
-  );
+) {
+  return storefrontApi().GET("/api/Storefront/ProductsAutocompleteByBrand", {
+    params: { query: { q, brandSlug } },
+    cache: "no-store",
+    signal,
+  });
 }
+
+/** The fields of a warranty registration form, as the description names them. */
+type WarrantyRegistrationForm = NonNullable<
+  paths["/api/Storefront/SubmitWarrantyRegistration"]["post"]["requestBody"]
+>["content"]["multipart/form-data"];
 
 /**
  * dck's warranty registration, with DCK's own key (`PACMS_API_KEY`). The action has
  * `[AuthGuard]`, which needs an authenticated API key beyond the gate. The edge marker
  * authenticates nobody, and DCK's key will get the action's permission (PA Board 7699169).
  * No timeout: see the end of request-budget.ts.
+ *
+ * The route and the answer are typed; the form is not. It is FormData, since it carries the
+ * receipt file, and openapi-fetch sends FormData as it is. This cast is the one place where the
+ * form's fields are outside the type check. The action's tests and the integration suite check
+ * them.
  */
-export function postWarrantyRegistration(
-  body: FormData,
-  apiKey: string,
-): Promise<Response> {
-  return storefrontFetch(
+export async function postWarrantyRegistration(body: FormData, apiKey: string) {
+  return storefrontApi({ apiKey }).POST(
     "/api/Storefront/SubmitWarrantyRegistration",
-    { method: "POST", body },
-    { apiKey },
+    { body: body as unknown as WarrantyRegistrationForm },
   );
 }
