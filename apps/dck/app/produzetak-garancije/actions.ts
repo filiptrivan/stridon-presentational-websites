@@ -51,6 +51,7 @@ export async function submitWarrantyRegistration(
 ): Promise<WarrantyActionResult> {
   const rawCompanyPib = formData.get("companyPib");
   const raw = {
+    formId: formData.get("formId"),
     firstName: formData.get("firstName"),
     lastName: formData.get("lastName"),
     email: formData.get("email"),
@@ -95,6 +96,8 @@ export async function submitWarrantyRegistration(
 
   try {
     const apiFormData = new FormData();
+    // PACMS saves one registration for each form id, so a repeat of this submit saves nothing new.
+    apiFormData.append("formId", parsed.data.formId);
     apiFormData.append("firstName", parsed.data.firstName);
     apiFormData.append("lastName", parsed.data.lastName);
     apiFormData.append("email", parsed.data.email);

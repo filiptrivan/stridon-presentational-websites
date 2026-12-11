@@ -259,6 +259,18 @@ describe("submitWarrantyRegistration - DCK", () => {
     });
   });
 
+  it.each([
+    ["missing", null],
+    ["not a UUID", "123"],
+  ])("rejects a %s formId without calling PACMS", async (_case, formId) => {
+    const formData = buildWarrantyFormData();
+    if (formId === null) formData.delete("formId");
+    else formData.set("formId", formId);
+    const result = await submitWarrantyRegistration(formData);
+    expect(result).toEqual({ success: false, error: INVALID_PAYLOAD_ERROR });
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
   it("rejects malformed companyPib", async () => {
     const result = await submitWarrantyRegistration(
       buildWarrantyFormData({ companyPib: "12345" }),
@@ -270,7 +282,8 @@ describe("submitWarrantyRegistration - DCK", () => {
   });
 
   it("sends correct payload to PACMS with required fields", async () => {
-    await submitWarrantyRegistration(buildWarrantyFormData());
+    const formId = "3f2b8c1e-9d4a-4e6b-8a7c-1d2e3f4a5b6c";
+    await submitWarrantyRegistration(buildWarrantyFormData({ formId }));
 
     expect(mockFetch).toHaveBeenCalledOnce();
     const [url, options] = mockFetch.mock.calls[0];
@@ -281,6 +294,7 @@ describe("submitWarrantyRegistration - DCK", () => {
 
     const body = options.body as FormData;
     expect(body).toBeInstanceOf(FormData);
+    expect(body.get("formId")).toBe(formId);
     expect(body.get("firstName")).toBe("Test");
     expect(body.get("lastName")).toBe("User");
     expect(body.get("email")).toBe("user@example.com");

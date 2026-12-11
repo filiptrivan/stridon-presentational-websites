@@ -1,0 +1,52 @@
+{
+  "productionBranch": "production",
+  "firstPartyOwners": [
+    "actions",
+    "github",
+    "filiptrivan"
+  ],
+  "actions": {
+    "pnpm/action-setup": "listed at the start, 2026-12-08"
+  },
+  "workflows": {
+    "dealer-change.yml": {
+      "deploy": false,
+      "requiredJobs": [
+        "dealer-change"
+      ],
+      "shortestCronMinutes": null,
+      "items": {
+        "trigger pull_request": "listed at the start, 2026-12-08",
+        "permission contents: read": "listed at the start, 2026-12-08",
+        "permission pull-requests: read": "listed at the start, 2026-12-08"
+      }
+    },
+    "test.yml": {
+      "deploy": false,
+      "requiredJobs": [
+        "lint",
+        "unit",
+        "integration"
+      ],
+      "shortestCronMinutes": 1440,
+      "items": {
+        "trigger push: main": "listed at the start, 2026-12-08",
+        "trigger pull_request": "listed at the start, 2026-12-08",
+        "permission the repo's default token": "listed at the start, 2026-12-08"
+      }
+    },
+    "workflow-policy.yml": {
+      "deploy": false,
+      "requiredJobs": [
+        "pins"
+      ],
+      "shortestCronMinutes": null,
+      "items": {
+        "trigger push: main": "listed at the start, 2026-12-08",
+        "trigger pull_request": "listed at the start, 2026-12-08",
+        "permission contents: read": "listed at the start, 2026-12-08"
+      }
+    }
+  },
+  "approved": {}
+}
