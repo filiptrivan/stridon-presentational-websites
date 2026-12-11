@@ -101,8 +101,11 @@ export async function fetchProductsAutocompleteByBrand(
   });
 }
 
-/** The fields of a warranty registration form, as the description names them. */
-type WarrantyRegistrationForm = NonNullable<
+/**
+ * The fields of a warranty registration form, as the description names them. The warranty
+ * integration suite casts its FormData to it as this file does.
+ */
+export type WarrantyRegistrationForm = NonNullable<
   paths["/api/Storefront/SubmitWarrantyRegistration"]["post"]["requestBody"]
 >["content"]["multipart/form-data"];
 
@@ -113,9 +116,8 @@ type WarrantyRegistrationForm = NonNullable<
  * No timeout: see the end of request-budget.ts.
  *
  * The route and the answer are typed; the form is not. It is FormData, since it carries the
- * receipt file, and openapi-fetch sends FormData as it is. This cast is the one place where the
- * form's fields are outside the type check. The action's tests and the integration suite check
- * them.
+ * receipt file, and openapi-fetch sends FormData as it is. So the form's fields are outside the
+ * type check. The action's tests and the integration suite check them.
  */
 export async function postWarrantyRegistration(body: FormData, apiKey: string) {
   return storefrontApi({ apiKey }).POST(

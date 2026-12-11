@@ -1,6 +1,9 @@
 import createClient from "openapi-fetch";
 import { describe, expect, it } from "vitest";
-import { storefrontCredentialHeaders } from "@brand/shared/lib/storefront-client";
+import {
+  storefrontCredentialHeaders,
+  type WarrantyRegistrationForm,
+} from "@brand/shared/lib/storefront-client";
 import type { paths } from "@brand/shared/types/api";
 import { PNG_1X1 } from "./fixtures/png";
 import { TEST_SERIAL_PREFIX } from "./fixtures/warranty";
@@ -53,10 +56,6 @@ function buildWarrantyFormData(
   );
   return formData;
 }
-
-type WarrantyRegistrationForm = NonNullable<
-  paths["/api/Storefront/SubmitWarrantyRegistration"]["post"]["requestBody"]
->["content"]["multipart/form-data"];
 
 /**
  * Sends the form through a client typed from the sites' generated paths, so a route that pa-cms

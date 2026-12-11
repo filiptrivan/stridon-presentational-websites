@@ -11,8 +11,9 @@ import { describe, expect, it } from "vitest";
  * typecheck`, named in `consumer-types.json`) names the file and line of each caller.
  *
  * This test type-checks the shared API library twice: with the generated types as they are, and
- * with one route taken out. A hand-made `fetch` of a route would pass both checks, so this test
- * also fails when a read leaves the typed client.
+ * with one route taken out. It proves that the typed client turns a removed route into a type
+ * error at its call. It guards only the one route it removes; the lane of each consumer refuses
+ * a hand-made request.
  */
 
 const REPO_ROOT = resolve(__dirname, "../../..");
