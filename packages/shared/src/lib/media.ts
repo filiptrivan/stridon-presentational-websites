@@ -12,8 +12,6 @@ export function isVideoMedia(item: ProductMedia): boolean {
 // These presentational sites don't render YouTube embeds (the main PACMS storefront does), so drop
 // any YouTube item — its `url` is a bare 11-char video id that would otherwise render as a broken
 // <img>. Positive allowlist so a future unknown media type is skipped too, never mis-rendered.
-// TODO (someday): render YouTube here too — poster + click-to-load facade, like pa-storefront's
-// YoutubeFacade — instead of dropping mediaType=2; then this becomes IMAGE || VIDEO || YOUTUBE.
 export function isRenderableMedia(item: ProductMedia): boolean {
   return (
     item.mediaType === MEDIA_TYPE.IMAGE || item.mediaType === MEDIA_TYPE.VIDEO
