@@ -26,18 +26,16 @@ const BRAND_SLUG = "dck";
  */
 const STATUS_WITH_CUSTOMER_FACING_MESSAGE = 400;
 
-/** The `message` of a PACMS `ApiErrorDTO`, or null if the body isn't one (proxy HTML, empty body). */
-function readApiErrorMessage(body: string): string | null {
-  try {
-    const parsed: unknown = JSON.parse(body);
-    if (parsed !== null && typeof parsed === "object" && "message" in parsed) {
-      const { message } = parsed as { message: unknown };
-      if (typeof message === "string" && message.trim() !== "") {
-        return message.trim();
-      }
+/**
+ * The `message` of a PACMS `ApiErrorDTO`, or null if the error body isn't one (proxy HTML, empty
+ * body). openapi-fetch gives the body parsed when it is JSON, else as its text.
+ */
+function readApiErrorMessage(error: unknown): string | null {
+  if (error !== null && typeof error === "object" && "message" in error) {
+    const { message } = error as { message: unknown };
+    if (typeof message === "string" && message.trim() !== "") {
+      return message.trim();
     }
-  } catch {
-    // Not JSON — nothing to surface, and not worth distinguishing from a missing message.
   }
   return null;
 }
@@ -114,11 +112,11 @@ export async function submitWarrantyRegistration(
     }
     apiFormData.append("receiptImage", receiptFile);
 
-    const response = await postWarrantyRegistration(apiFormData, apiKey);
+    const { error, response } = await postWarrantyRegistration(apiFormData, apiKey);
 
     if (!response.ok) {
-      const body = await response.text();
-      const serverMessage = readApiErrorMessage(body);
+      const serverMessage = readApiErrorMessage(error);
+      const body = typeof error === "string" ? error : JSON.stringify(error);
 
       // Reported even for a 400: this action already validated payload, file type, size and PIB
       // against the same rules, so a 400 reaching here means the client and the server disagree.

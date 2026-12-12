@@ -23,17 +23,20 @@ import {
 
 const mockFetch = vi.fn();
 
+/** PACMS answers `status` with `body`: a fresh Response for each call, since a body is read once. */
+const answer = (body: string, status: number) =>
+  mockFetch.mockImplementation(async () => new Response(body, { status }));
+
+/** The one Request the action sent: openapi-fetch sends a Request, with no second argument. */
+const sentRequest = () => mockFetch.mock.calls[0][0] as Request;
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal("fetch", mockFetch);
   vi.stubEnv("API_URL", "http://api.test");
   vi.stubEnv("PACMS_API_KEY", "test-pacms-key");
 
-  mockFetch.mockResolvedValue({
-    ok: true,
-    status: 200,
-    text: () => Promise.resolve(""),
-  });
+  answer("", 200);
 });
 
 describe("submitWarrantyRegistration - DCK", () => {
@@ -108,11 +111,7 @@ describe("submitWarrantyRegistration - DCK", () => {
   });
 
   it("returns error and reports when PACMS returns non-OK", async () => {
-    mockFetch.mockResolvedValue({
-      ok: false,
-      status: 500,
-      text: () => Promise.resolve("Internal Server Error"),
-    });
+    answer("Internal Server Error", 500);
     const result = await submitWarrantyRegistration(buildWarrantyFormData());
     expect(result).toEqual({
       success: false,
@@ -126,17 +125,13 @@ describe("submitWarrantyRegistration - DCK", () => {
   // people to retry a file that could never succeed, and hid a client/server format skew for
   // weeks (DCK Sentry 137227658).
   it("surfaces the server's message on 400 instead of the generic error", async () => {
-    mockFetch.mockResolvedValue({
-      ok: false,
-      status: 400,
-      text: () =>
-        Promise.resolve(
-          JSON.stringify({
-            statusCode: 400,
-            message: "Tip fajla 'image/webp' nije dozvoljen.",
-          }),
-        ),
-    });
+    answer(
+      JSON.stringify({
+        statusCode: 400,
+        message: "Tip fajla 'image/webp' nije dozvoljen.",
+      }),
+      400,
+    );
     const result = await submitWarrantyRegistration(buildWarrantyFormData());
     expect(result).toEqual({
       success: false,
@@ -147,14 +142,10 @@ describe("submitWarrantyRegistration - DCK", () => {
   // Still reported: the client pre-validates type, size, PIB and payload with the same rules,
   // so any 400 that reaches here means client and server disagree — a skew signal, not user error.
   it("reports a 400 with the server message in the Sentry title", async () => {
-    mockFetch.mockResolvedValue({
-      ok: false,
-      status: 400,
-      text: () =>
-        Promise.resolve(
-          JSON.stringify({ statusCode: 400, message: "PIB mora imati tačno 9 cifara." }),
-        ),
-    });
+    answer(
+      JSON.stringify({ statusCode: 400, message: "PIB mora imati tačno 9 cifara." }),
+      400,
+    );
     await submitWarrantyRegistration(buildWarrantyFormData());
     expect(reportError).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -169,14 +160,10 @@ describe("submitWarrantyRegistration - DCK", () => {
   it.each([401, 403, 422, 429, 500])(
     "keeps the generic error for status %i even when the body carries a message",
     async (status) => {
-      mockFetch.mockResolvedValue({
-        ok: false,
+      answer(
+        JSON.stringify({ statusCode: status, message: "Nemate potrebnu dozvolu." }),
         status,
-        text: () =>
-          Promise.resolve(
-            JSON.stringify({ statusCode: status, message: "Nemate potrebnu dozvolu." }),
-          ),
-      });
+      );
       const result = await submitWarrantyRegistration(buildWarrantyFormData());
       expect(result).toEqual({
         success: false,
@@ -187,11 +174,7 @@ describe("submitWarrantyRegistration - DCK", () => {
   );
 
   it("falls back to the generic error when a 400 body is not parseable JSON", async () => {
-    mockFetch.mockResolvedValue({
-      ok: false,
-      status: 400,
-      text: () => Promise.resolve("<html>502 Bad Gateway</html>"),
-    });
+    answer("<html>502 Bad Gateway</html>", 400);
     const result = await submitWarrantyRegistration(buildWarrantyFormData());
     expect(result).toEqual({
       success: false,
@@ -286,14 +269,13 @@ describe("submitWarrantyRegistration - DCK", () => {
     await submitWarrantyRegistration(buildWarrantyFormData({ formId }));
 
     expect(mockFetch).toHaveBeenCalledOnce();
-    const [url, options] = mockFetch.mock.calls[0];
+    const request = sentRequest();
 
-    expect(url).toBe("http://api.test/api/Storefront/SubmitWarrantyRegistration");
-    expect(options.method).toBe("POST");
-    expect(options.headers["X-Api-Key"]).toBe("test-pacms-key");
+    expect(request.url).toBe("http://api.test/api/Storefront/SubmitWarrantyRegistration");
+    expect(request.method).toBe("POST");
+    expect(request.headers.get("X-Api-Key")).toBe("test-pacms-key");
 
-    const body = options.body as FormData;
-    expect(body).toBeInstanceOf(FormData);
+    const body = await request.formData();
     expect(body.get("formId")).toBe(formId);
     expect(body.get("firstName")).toBe("Test");
     expect(body.get("lastName")).toBe("User");
@@ -314,20 +296,20 @@ describe("submitWarrantyRegistration - DCK", () => {
 
     await submitWarrantyRegistration(buildWarrantyFormData());
 
-    expect(mockFetch.mock.calls[0][1].headers["X-Api-Key"]).toBe("test-pacms-key");
+    expect(sentRequest().headers.get("X-Api-Key")).toBe("test-pacms-key");
   });
 
   it("includes companyPib in payload when valid 9-digit value provided", async () => {
     await submitWarrantyRegistration(
       buildWarrantyFormData({ companyPib: "123456789" }),
     );
-    const body = mockFetch.mock.calls[0][1].body as FormData;
+    const body = await sentRequest().formData();
     expect(body.get("companyPib")).toBe("123456789");
   });
 
   it("omits companyPib from payload when empty string provided", async () => {
     await submitWarrantyRegistration(buildWarrantyFormData({ companyPib: "" }));
-    const body = mockFetch.mock.calls[0][1].body as FormData;
+    const body = await sentRequest().formData();
     expect(body.has("companyPib")).toBe(false);
   });
 });

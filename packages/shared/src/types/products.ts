@@ -11,9 +11,11 @@ import type { components } from "./api";
  * perfectly and hands `null` (or `undefined`) to code the types promised would
  * never see it. Aliasing makes that unrepresentable instead of detectable.
  *
- * Regenerate with `pnpm generate:types` against a running PACMS backend
- * (`http://localhost:5000`) — same doc, same tool, same version as
- * pa-storefront, which has consumed it this way from the start.
+ * `api.ts` is written only by the Consumer types module (umbrella ADR 0299),
+ * from the description that production runs, after each pa-cms deploy that
+ * changes it; this repo's `consumer-types.json` names the file. Never edit it
+ * or make it by hand: `node scripts/consumer-types/refresh.mjs` in the
+ * umbrella writes it again.
  *
  * Two consequences worth knowing before you fight the types:
  * - A field the backend does not mark `[Required]` generates as

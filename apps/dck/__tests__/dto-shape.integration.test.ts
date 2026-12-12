@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import createClient from "openapi-fetch";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { storefrontCredentialHeaders } from "@brand/shared/lib/storefront-client";
+import type { components, paths } from "@brand/shared/types/api";
 
 /**
  * The backend's own `[Required]` declarations, checked against what it really sends.
@@ -105,35 +107,38 @@ function requiredFields(schemaName: string): string[] {
 // pa-cms's deploy check runs this suite on a loopback with no Cloudflare edge. There, only an
 // API key passes the Storefront gate (pacms-workspace#2144). The shared credential function picks
 // the credential: in CI, the Scripts' key. With no credential it throws, so the suite fails at
-// once (umbrella ADR 0241).
-async function read<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...storefrontCredentialHeaders(),
-      ...init?.headers,
-    },
+// once (umbrella ADR 0241). The calls go through a client typed from the same generated paths as
+// the sites' own, so a route that pa-cms removes fails the type check here too (umbrella ADR 0299).
+function api() {
+  return createClient<paths>({
+    baseUrl: API_URL,
+    headers: storefrontCredentialHeaders(),
   });
-  expect(res.status, `${path} should answer our servers`).toBe(200);
-  return (await res.json()) as T;
 }
 
+/** The answer's data, once its status is 200. */
+function answered<T>({ data, response }: { data?: T; response: Response }, label: string): T {
+  expect(response.status, `${label} should answer our servers`).toBe(200);
+  return data as T;
+}
+
+type Category = components["schemas"]["StorefrontCategoryDTO"];
+
 /** Flattens the self-recursive subCategories so children are checked too. */
-function flattenCategories(
-  categories: Record<string, unknown>[],
-): Record<string, unknown>[] {
+function flattenCategories(categories: readonly Category[]): Category[] {
   return categories.flatMap((category) => [
     category,
-    ...flattenCategories((category.subCategories as Record<string, unknown>[]) ?? []),
+    ...flattenCategories(category.subCategories ?? []),
   ]);
 }
 
 function assertShape(
   schemaName: string,
-  items: Record<string, unknown>[],
+  answeredItems: readonly object[],
   label: string,
 ) {
+  // Read as plain records: the check is whether the payload holds what the schema promises.
+  const items = answeredItems as readonly Record<string, unknown>[];
   expect(
     items.length,
     `${label} returned nothing — the check would pass vacuously`,
@@ -162,22 +167,31 @@ function assertShape(
 
 describe("PACMS DTO shape", () => {
   it("StorefrontCategoryDTO matches /api/Storefront/Categories", async () => {
-    const categories = await read<Record<string, unknown>[]>(
-      `/api/Storefront/Categories?brandSlug=${BRAND}`,
+    const categories = answered(
+      await api().GET("/api/Storefront/Categories", {
+        params: { query: { brandSlug: BRAND } },
+      }),
+      "Categories",
     );
     assertShape("StorefrontCategoryDTO", flattenCategories(categories), "Categories");
   });
 
   it("StorefrontTagDTO matches /api/Storefront/TagsByBrand", async () => {
-    const tags = await read<Record<string, unknown>[]>(
-      `/api/Storefront/TagsByBrand?brandSlug=${BRAND}`,
+    const tags = answered(
+      await api().GET("/api/Storefront/TagsByBrand", {
+        params: { query: { brandSlug: BRAND } },
+      }),
+      "TagsByBrand",
     );
     assertShape("StorefrontTagDTO", tags, "TagsByBrand");
   });
 
   it("StorefrontCatalogDTO matches /api/Storefront/CatalogsByBrand", async () => {
-    const catalogs = await read<Record<string, unknown>[]>(
-      `/api/Storefront/CatalogsByBrand?brandSlug=${BRAND}`,
+    const catalogs = answered(
+      await api().GET("/api/Storefront/CatalogsByBrand", {
+        params: { query: { brandSlug: BRAND } },
+      }),
+      "CatalogsByBrand",
     );
     assertShape("StorefrontCatalogDTO", catalogs, "CatalogsByBrand");
   });
@@ -185,24 +199,27 @@ describe("PACMS DTO shape", () => {
   it("StorefrontProductCardDTO matches /api/Storefront/FilteredProducts", async () => {
     // A wide page on purpose: one card proves almost nothing about a field that
     // is null on 3% of rows, which is the shape of every bug this catches.
-    const result = await read<{ data: Record<string, unknown>[] }>(
-      "/api/Storefront/FilteredProducts",
-      {
-        method: "POST",
-        body: JSON.stringify({
+    const result = answered(
+      await api().POST("/api/Storefront/FilteredProducts", {
+        body: {
           brandSlugs: [BRAND],
           tagSlugs: [],
+          attributeFilters: [],
           first: 0,
           rows: 100,
-        }),
-      },
+        },
+      }),
+      "FilteredProducts",
     );
     assertShape("StorefrontProductCardDTO", result.data, "FilteredProducts");
   });
 
   it("StorefrontProductDTO matches /api/Storefront/ProductBySlug", async () => {
-    const product = await read<Record<string, unknown>>(
-      `/api/Storefront/ProductBySlug?slug=${encodeURIComponent(PRODUCT_SLUG)}`,
+    const product = answered(
+      await api().GET("/api/Storefront/ProductBySlug", {
+        params: { query: { slug: PRODUCT_SLUG } },
+      }),
+      "ProductBySlug",
     );
     assertShape("StorefrontProductDTO", [product], "ProductBySlug");
   });
@@ -213,30 +230,27 @@ describe("PACMS DTO shape", () => {
   // suite because it is what api-contract-coverage.test.ts counts as coverage
   // for an endpoint packages/shared calls.
   it("StorefrontBrandDTO matches /api/Storefront/Brands", async () => {
-    const brands = await read<Record<string, unknown>[]>(
-      "/api/Storefront/Brands",
-    );
+    const brands = answered(await api().GET("/api/Storefront/Brands"), "Brands");
     assertShape("StorefrontBrandDTO", brands, "Brands");
   });
 
   it("StorefrontBrandCardDTO matches /api/Storefront/BrandCards", async () => {
-    const cards = await read<Record<string, unknown>[]>(
-      "/api/Storefront/BrandCards",
-    );
+    const cards = answered(await api().GET("/api/Storefront/BrandCards"), "BrandCards");
     assertShape("StorefrontBrandCardDTO", cards, "BrandCards");
   });
 
   it("StorefrontBrandDTO matches /api/Storefront/BrandBySlug", async () => {
-    const brand = await read<Record<string, unknown>>(
-      "/api/Storefront/BrandBySlug?slug=dck",
+    const brand = answered(
+      await api().GET("/api/Storefront/BrandBySlug", {
+        params: { query: { slug: "dck" } },
+      }),
+      "BrandBySlug",
     );
     assertShape("StorefrontBrandDTO", [brand], "BrandBySlug");
   });
 
   it("StorefrontCatalogDTO matches /api/Storefront/Catalogs", async () => {
-    const result = await read<{ catalogs: Record<string, unknown>[] }>(
-      "/api/Storefront/Catalogs",
-    );
+    const result = answered(await api().GET("/api/Storefront/Catalogs"), "Catalogs");
     assertShape("StorefrontCatalogDTO", result.catalogs, "Catalogs");
   });
 });
