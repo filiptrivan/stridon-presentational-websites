@@ -3,6 +3,7 @@
 // "expected change" rule.
 import { SITES } from "./common.mjs";
 import { inSerbia } from "./geo.mjs";
+import { simple } from "./text.mjs";
 
 // Same key order as every existing entry; empty fields are left out.
 export const FIELD_ORDER = ["id", "name", "address", "city", "phone", "email", "website", "logoSrc", "category"];
@@ -81,6 +82,40 @@ function blockOf(lines, id, start, end) {
   const close = lines.findIndex((l, i) => i > idLine && l === "  },");
   if (open <= start || close < 0 || close > end) throw new Error(`entry ${id} is not a plain block`);
   return { open, close };
+}
+
+// What `add` does with the id it would write (spec #64). `bySite` maps site -> entries, `sites`
+// are the sites `add` writes, `want` is { id, name, address, city, category, phone, email, website }
+// with the website already normalized. Returns { kind } as one of:
+// - "new": no site holds the id, so `add` pins and writes a new entry;
+// - "already_on_map": a site in `sites` holds the same shop (`existing`);
+// - "name_taken": a site holds the id at another address, a second shop of a chain (`existing`);
+// - "copy": only a site outside `sites` holds the same shop; `entry` is its entry without logo
+//   and comments, to write as-is (`from` names that site), since a dealer on both sites must be
+//   the same on both (checkSites);
+// - "differs_from_other_site": as "copy", but the requester gave a name, phone, email, website or
+//   category that differs from that entry (`fields`); changing a dealer's data is Filip's.
+// 011/3984-584, 011 3984 584 and +381 11 3984584 are one number.
+const phoneDigits = (p) => String(p ?? "").replace(/\D/g, "").replace(/^381/, "0");
+
+export function planAdd(bySite, sites, want) {
+  const holders = Object.entries(bySite).flatMap(([site, list]) => list.filter((d) => d.id === want.id).map((d) => ({ site, d })));
+  if (!holders.length) return { kind: "new" };
+  const existing = holders.map(({ site, d }) => ({ site, name: d.name, address: d.address ?? "", city: d.city ?? "" }));
+  const sameShop = ({ d }) => simple(d.address ?? "") === simple(want.address) && simple(d.city ?? "") === simple(want.city);
+  if (holders.some((h) => sites.includes(h.site) && sameShop(h))) return { kind: "already_on_map", existing };
+  const source = holders.find((h) => !sites.includes(h.site) && sameShop(h));
+  if (!source || holders.some((h) => sites.includes(h.site))) return { kind: "name_taken", existing };
+  const { logoSrc, comments, ...entry } = source.d;
+  // A phone or email written another way (spaces, +381, capitals) is the same contact.
+  const same = {
+    phone: (a, b) => phoneDigits(a) === phoneDigits(b),
+    email: (a, b) => a.trim().toLowerCase() === (b ?? "").toLowerCase(),
+  };
+  const fields = ["category", "phone", "email", "website"].filter((k) => want[k] !== undefined && !(same[k] ?? ((a, b) => a === b))(want[k], entry[k]));
+  if (simple(want.name) !== simple(entry.name)) fields.unshift("name");
+  if (fields.length) return { kind: "differs_from_other_site", from: source.site, entry, fields, existing };
+  return { kind: "copy", from: source.site, entry };
 }
 
 // Every new dealer, online or a shop, goes at the end of the list: before `...SERVICE_DEALERS`

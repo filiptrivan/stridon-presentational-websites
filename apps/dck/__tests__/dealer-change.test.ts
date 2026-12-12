@@ -9,7 +9,9 @@ import { DEALERS as SG_DEALERS } from "../../sg-tools/constants/dealers";
 import {
   classifyChange,
   entriesOf,
+  insertEntry,
   parseDealers,
+  planAdd,
 } from "../../../.claude/skills/add-dealer/scripts/lib/dealers-io.mjs";
 
 /**
@@ -191,6 +193,65 @@ describe("classifyChange", () => {
     const result = classifyChange(from, { ...from, ...head }, files, reserved);
     expect(result.kind, JSON.stringify(result.reasons ?? result.errors)).toBe(kind);
     expect(result.ok).toBe(kind !== "owner" && kind !== "invalid");
+  });
+});
+
+/**
+ * `planAdd` decides what `add` does with an id already on a map (spec #64): a dealer only on one
+ * site is copied to the other as it is, so the dealer-change check sees the same dealer on both.
+ */
+describe("planAdd", () => {
+  const onDck = { dck: dck([...BASE, NEW]), "sg-tools": sg(BASE) };
+  const entries = { dck: entriesOf(onDck.dck), "sg-tools": entriesOf(onDck["sg-tools"]) };
+  const want = { id: NEW.id, name: NEW.id, address: "Nova 7", city: "Beograd", category: "dealer" };
+
+  it("copies a dealer that is only on the other site, without logo and comments", () => {
+    const withLogo = {
+      ...entries,
+      dck: entries.dck.map((d) => (d.id === NEW.id ? { ...d, logoSrc: "/companies/x.svg", comments: ["note"] } : d)),
+    };
+    const plan = planAdd(withLogo, ["sg-tools"], want);
+    expect(plan.kind).toBe("copy");
+    expect(plan.from).toBe("dck");
+    const { comments, ...dckEntry } = entries.dck.find((d) => d.id === NEW.id);
+    expect(comments).toEqual([]);
+    expect(plan.entry).toEqual(dckEntry);
+  });
+
+  it("refuses a dealer that a requested site already holds", () => {
+    expect(planAdd(entries, ["dck"], want).kind).toBe("already_on_map");
+    expect(planAdd(entries, ["dck", "sg-tools"], want).kind).toBe("already_on_map");
+  });
+
+  it("refuses data that differs from the other site's entry", () => {
+    const plan = planAdd(entries, ["sg-tools"], { ...want, phone: "011/999-9999" });
+    expect(plan.kind).toBe("differs_from_other_site");
+    expect(plan.fields).toEqual(["phone"]);
+  });
+
+  it("copies when the phone and email are only written another way", () => {
+    const withContact = {
+      ...entries,
+      dck: entries.dck.map((d) => (d.id === NEW.id ? { ...d, phone: "011/398-4584", email: "shop@example.rs" } : d)),
+    };
+    const plan = planAdd(withContact, ["sg-tools"], { ...want, phone: "+381 11 3984584", email: "Shop@Example.rs" });
+    expect(plan.kind).toBe("copy");
+  });
+
+  it("treats the same id at another address as a chain", () => {
+    expect(planAdd(entries, ["sg-tools"], { ...want, address: "Druga 3" }).kind).toBe("name_taken");
+  });
+
+  it("leaves an id no site holds to a new entry", () => {
+    expect(planAdd(entries, ["sg-tools"], { ...want, id: "brand-new" }).kind).toBe("new");
+  });
+
+  it("writes a copy that the dealer-change check calls expected", () => {
+    const plan = planAdd(entries, ["sg-tools"], want);
+    const { text, eol } = onDck["sg-tools"];
+    const head = { ...onDck, "sg-tools": parseDealers(insertEntry(text, eol, plan.entry)) };
+    const result = classifyChange(onDck, head, [SG]);
+    expect(result.kind, JSON.stringify(result.reasons ?? result.errors)).toBe("expected");
   });
 });
 
