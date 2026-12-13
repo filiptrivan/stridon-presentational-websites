@@ -1226,6 +1226,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/Storefront/SaveCheckoutDraft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Saves a part of the Checkout draft onto the caller's cart. The request says what a save changes. It returns the
+         *     priced cart. With no active cart, it saves nothing and returns the empty cart.
+         *     The Moderate limit, not Strict (15 a minute): the checkout saves on each field's leave.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["StorefrontCheckoutDraftDTO"];
+                    "text/json": components["schemas"]["StorefrontCheckoutDraftDTO"];
+                    "application/*+json": components["schemas"]["StorefrontCheckoutDraftDTO"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontCartDTO"];
+                        "application/json": components["schemas"]["StorefrontCartDTO"];
+                        "text/json": components["schemas"]["StorefrontCartDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/Storefront/MergeCart": {
         parameters: {
             query?: never;
@@ -5489,6 +5546,12 @@ export interface paths {
                         /** @description Alternative to BrandId for presentational websites that don't have access to brand IDs. */
                         BrandSlug?: string;
                         CompanyPib?: string;
+                        /**
+                         * Format: uuid
+                         * @description Optional. The form's own id, the same on each submit of one form: a second submit with it saves nothing,
+                         *     queues no second mail, and answers as the first did.
+                         */
+                        FormId?: string;
                     };
                 };
             };
@@ -6362,6 +6425,12 @@ export interface components {
             pickupLocationId?: number | null;
             /** @description Render-only display name of the chosen customer pickup location. */
             pickupLocationName?: string | null;
+            /**
+             * Format: int32
+             * @description The payment method the customer chose at checkout (PACMS.Business.Enums.PaymentMethodCodes), a part of the
+             *     Checkout draft; null until chosen. Order intake checks it against the delivery method, not the draft.
+             */
+            paymentMethodId?: number | null;
             discount?: components["schemas"]["StorefrontCartDiscountDTO"];
             /**
              * @description Set only on RecoverCart's answer, when the link restored nothing: why, as a
@@ -6550,6 +6619,45 @@ export interface components {
             slug: string;
             /** Format: int32 */
             productCount: number;
+        };
+        /**
+         * @description A part of the Checkout draft (umbrella `glossary/cart-recovery.md`) that the checkout saves to the cart when the
+         *     customer leaves a field or makes a choice. Send only the fields that changed. A field left out (null) stays as it
+         *     is on the cart. A text field sent empty clears it. The bounds are the Order's, and an empty text passes them
+         *     (PACMS.Business.ValidationRules.OptionalStringLengthAttribute): the action reads an empty text as a clear.
+         */
+        StorefrontCheckoutDraftDTO: {
+            /** @description The customer's email. The cart keeps it in lowercase. */
+            email?: string | null;
+            /** @description The customer's name, or the contact's on a company order. */
+            fullName?: string | null;
+            phoneNumber?: string | null;
+            /** @description The street and number a courier delivers to. */
+            shippingAddress?: string | null;
+            /** @description The place a courier delivers to. Send it together with `shippingPostalCode`: the place pair moves as one. */
+            shippingCity?: string | null;
+            /** @description The postal code of that place. It reprices the cart's zone tiers. Send it together with `shippingCity`. */
+            shippingPostalCode?: string | null;
+            customerNote?: string | null;
+            /** @description The company's PIB, 9 digits. A cart with a PIB is a company order; an empty PIB clears it. */
+            companyPib?: string | null;
+            /**
+             * Format: int32
+             * @description Courier or in-store pickup (PACMS.Business.Enums.DeliveryMethodCodes). It reprices the cart.
+             */
+            deliveryMethodId?: number | null;
+            /**
+             * Format: int32
+             * @description The Pickup location. Send it with `deliveryMethodId`, as `SetDeliveryMethod` takes them. A pickup
+             *     without it keeps no location, and a courier choice clears it.
+             */
+            pickupLocationId?: number | null;
+            /**
+             * Format: int32
+             * @description The payment method the customer chose (PACMS.Business.Enums.PaymentMethodCodes). It must exist and not be retired.
+             *     The action does not check it against the delivery method: placing the order does.
+             */
+            paymentMethodId?: number | null;
         };
         /**
          * @description Courier pricing (umbrella glossary, Shipping): what courier delivery would charge a basket or
@@ -6842,6 +6950,12 @@ export interface components {
             trackingNumber?: string | null;
             trackingUrl?: string | null;
             /**
+             * @description The PACMS.Business.DTO.Storefront.Order.StorefrontOrderDTO.TrackingUrl opens the courier's search page and not the parcel, so the
+             *     customer must type PACMS.Business.DTO.Storefront.Order.StorefrontOrderDTO.TrackingNumber there. Its rule:
+             *     `CourierTrackingView.UrlOpensSearchPage`.
+             */
+            trackingUrlOpensSearchPage: boolean;
+            /**
              * @description Who carried the package, in the customer's words — "D Express", or the whole sentence
              *     "Isporuku vrši naše vozilo" when our own van did and there is no number to show.
              */
@@ -7061,6 +7175,8 @@ export interface components {
             name: string;
             postalCode: string;
             searchName: string;
+            /** @description This row is its name's Default postal code. A name has at most one marked row, and some names have none. */
+            isDefaultPostalCode: boolean;
         };
         StorefrontPlaceOrderDTO: {
             email: string;
@@ -7830,6 +7946,17 @@ export interface components {
             isBulky: boolean;
             /** Format: int32 */
             orderNumber: number;
+            /**
+             * Format: double
+             * @description The Long parcel surcharge in dinars this tier adds for a product whose longest side is over
+             *     PACMS.Business.DTO.Storefront.Checkout.StorefrontShippingTierDTO.LongParcelSurchargeAboveCm; null when the tier has none. The Delivery price list states it.
+             */
+            longParcelSurcharge?: number | null;
+            /**
+             * Format: double
+             * @description The longest side in centimetres above which PACMS.Business.DTO.Storefront.Checkout.StorefrontShippingTierDTO.LongParcelSurcharge applies; null when the tier has no surcharge.
+             */
+            longParcelSurchargeAboveCm?: number | null;
         };
         StorefrontSiteSettingsDTO: {
             displayedPhone: string;
