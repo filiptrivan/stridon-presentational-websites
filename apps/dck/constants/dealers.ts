@@ -322,5 +322,15 @@ export const DEALERS: Dealer[] = [
     category: "online",
     coordinates: { lat: 44.8091459, lng: 20.3530415 },
   },
+  {
+    id: "kljuc-i-sraf",
+    name: "Ključ i Šraf",
+    address: "Mitra Trifunovića-Uče 27",
+    city: "Borča",
+    phone: "011/2721-390",
+    email: "draganbandjur@gmail.com",
+    category: "dealer",
+    coordinates: { lat: 44.8941561, lng: 20.4649749 },
+  },
   ...SERVICE_DEALERS,
 ];
