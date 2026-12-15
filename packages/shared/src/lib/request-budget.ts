@@ -90,8 +90,8 @@ export const THIRD_PARTY_BUDGET_MS = 5_000;
 // actions.ts). Aborting the client side does not stop the server: that flow uploads
 // the receipt to S3, writes a WarrantyRegistration row, then enqueues a confirmation
 // email to the customer. Abort after the write and we tell them it failed while it
-// succeeded — and there is no idempotency key and no uniqueness constraint on
-// SerialNumber, so their retry produces a second registration and a second email.
+// succeeded. The submit now carries a formId, and PACMS saves one registration for
+// each formId, so a retry of the same form makes no second registration.
 // The payload is up to 4MB of phone-camera receipt over fra1 -> nbg1 -> R2, so any
 // budget tight enough to help is tight enough to false-fire on a slow-but-fine
-// upload. Prerequisite is a dedup key in pa-cms, not a timeout here.
+// upload. The next warranty step uploads the receipt at pick time and removes this POST.

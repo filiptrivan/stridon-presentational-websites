@@ -65,6 +65,7 @@ export const warrantySchema = z.object({
 
 export const warrantyServerSchema = z.object({
   ...customerFields,
+  formId: z.uuid(),
   productSlug: z.string().min(1),
   companyPib: z.string().regex(PIB_REGEX, PIB_ERROR).optional(),
 });

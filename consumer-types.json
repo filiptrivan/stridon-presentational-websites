@@ -1,0 +1,5 @@
+{
+  "refs": ["main"],
+  "typeCheck": "pnpm install --frozen-lockfile --prefer-offline --ignore-scripts && pnpm typecheck",
+  "types": [{ "description": "Backend/openapi/storefront.json", "path": "packages/shared/src/types/api.ts" }]
+}

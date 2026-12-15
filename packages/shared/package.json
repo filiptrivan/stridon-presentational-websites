@@ -15,14 +15,15 @@
   },
   "dependencies": {
     "@brand/config": "workspace:*",
-    "@brand/ui": "workspace:*"
+    "@brand/ui": "workspace:*",
+    "openapi-fetch": "^0.15.2"
   },
   "devDependencies": {
     "vitest": "^4.1.4"
   },
   "peerDependencies": {
-    "@sentry/nextjs": "*",
     "@hookform/resolvers": "^5",
+    "@sentry/nextjs": "*",
     "embla-carousel-react": "^8",
     "embla-carousel-wheel-gestures": "^8",
     "leaflet": "^1",

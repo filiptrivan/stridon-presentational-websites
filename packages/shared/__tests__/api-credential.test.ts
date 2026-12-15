@@ -27,16 +27,17 @@ describe("apiFetch credential", () => {
     vi.unstubAllGlobals();
   });
 
+  // openapi-fetch sends one Request, so the headers are read from it.
   const sentHeaders = () =>
-    (fetchMock.mock.calls[0][1] as RequestInit).headers as Record<string, string>;
+    Object.fromEntries((fetchMock.mock.calls[0][0] as Request).headers);
 
   it("sends the Storefront server secret as X-Internal-Bypass", async () => {
     vi.stubEnv("STOREFRONT_SERVER_SECRET", "server-secret");
 
     await getCategories();
 
-    expect(sentHeaders()["X-Internal-Bypass"]).toBe("server-secret");
-    expect(sentHeaders()).not.toHaveProperty("X-Api-Key");
+    expect(sentHeaders()["x-internal-bypass"]).toBe("server-secret");
+    expect(sentHeaders()).not.toHaveProperty("x-api-key");
   });
 
   it("sends the Scripts' key as X-Api-Key when it is the only credential", async () => {
@@ -44,8 +45,8 @@ describe("apiFetch credential", () => {
 
     await getCategories();
 
-    expect(sentHeaders()["X-Api-Key"]).toBe("scripts-key");
-    expect(sentHeaders()).not.toHaveProperty("X-Internal-Bypass");
+    expect(sentHeaders()["x-api-key"]).toBe("scripts-key");
+    expect(sentHeaders()).not.toHaveProperty("x-internal-bypass");
   });
 
   it("sends both when it has both", async () => {
@@ -55,8 +56,8 @@ describe("apiFetch credential", () => {
     await getCategories();
 
     expect(sentHeaders()).toMatchObject({
-      "X-Internal-Bypass": "server-secret",
-      "X-Api-Key": "scripts-key",
+      "x-internal-bypass": "server-secret",
+      "x-api-key": "scripts-key",
     });
   });
 

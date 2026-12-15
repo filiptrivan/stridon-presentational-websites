@@ -25,23 +25,30 @@ export async function GET(request: Request) {
     // that wasted backend work too.
     // A missing API_URL or credential rejects here, with no request sent, and lands in the
     // catch below as the same 500.
-    const res = await fetchProductsAutocompleteByBrand(
+    const { data, response } = await fetchProductsAutocompleteByBrand(
       q,
       BRAND_SLUG,
       AbortSignal.timeout(AUTOCOMPLETE_BUDGET_MS),
     );
 
-    if (!res.ok) {
+    if (!response.ok) {
       // Surface upstream failures (e.g. a 429 from the backend rate limiter)
       // instead of laundering them into an empty result — the client shows
       // "search unavailable", not "no products" (2026-07-13 warranty incident).
-      reportError(new Error(`Products search API error: ${res.status}`), {
+      reportError(new Error(`Products search API error: ${response.status}`), {
         source: "GET /api/products/search",
       });
       return NextResponse.json({ hits: [] }, { status: 502 });
     }
 
-    const hits = (await res.json()) as ProductAutocompleteHit[];
+    // The description marks each field of a hit optional. A hit with no slug or
+    // title cannot be picked or shown, so it goes here and not in the form.
+    const hits: ProductAutocompleteHit[] = (data ?? []).flatMap(
+      ({ slug, title, sku, imageUrl }) =>
+        slug && title
+          ? [{ slug, title, sku: sku ?? null, imageUrl: imageUrl ?? null }]
+          : [],
+    );
     return NextResponse.json({ hits });
   } catch (error) {
     reportError(error, { source: "GET /api/products/search" });

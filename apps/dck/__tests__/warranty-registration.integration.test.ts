@@ -1,11 +1,15 @@
+import createClient from "openapi-fetch";
 import { describe, expect, it } from "vitest";
-import { storefrontCredentialHeaders } from "@brand/shared/lib/storefront-client";
+import {
+  storefrontCredentialHeaders,
+  type WarrantyRegistrationForm,
+} from "@brand/shared/lib/storefront-client";
+import type { paths } from "@brand/shared/types/api";
 import { PNG_1X1 } from "./fixtures/png";
 import { TEST_SERIAL_PREFIX } from "./fixtures/warranty";
 
 const API_URL = process.env.API_URL || "http://localhost:5000";
 const API_KEY = process.env.PACMS_API_KEY;
-const ENDPOINT = `${API_URL}/api/Storefront/SubmitWarrantyRegistration`;
 // DCK's own key, not the Scripts' key: see postWarrantyRegistration in storefront-client.ts.
 
 // A real inbox: each successful run sends an actual DCK confirmation e-mail with the receipt
@@ -53,60 +57,57 @@ function buildWarrantyFormData(
   return formData;
 }
 
+/**
+ * Sends the form through a client typed from the sites' generated paths, so a route that pa-cms
+ * removes fails the type check here too (umbrella ADR 0299). The form is FormData, since it
+ * carries the receipt file, as in postWarrantyRegistration (storefront-client.ts).
+ */
+function submit(formData: FormData, headers: Record<string, string>) {
+  return createClient<paths>({ baseUrl: API_URL, headers }).POST(
+    "/api/Storefront/SubmitWarrantyRegistration",
+    { body: formData as unknown as WarrantyRegistrationForm },
+  );
+}
+
+function apiKey(): string {
+  if (!API_KEY) {
+    throw new Error(
+      "PACMS_API_KEY must be set in .env.local to run integration tests",
+    );
+  }
+  return API_KEY;
+}
+
 describe("Warranty Registration Integration", () => {
   it("should submit a warranty registration successfully", async () => {
-    if (!API_KEY) {
-      throw new Error(
-        "PACMS_API_KEY must be set in .env.local to run integration tests",
-      );
-    }
-
-    const response = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: storefrontCredentialHeaders({ apiKey: API_KEY }),
-      body: buildWarrantyFormData(),
-    });
+    const { response } = await submit(
+      buildWarrantyFormData(),
+      storefrontCredentialHeaders({ apiKey: apiKey() }),
+    );
 
     expect(response.status).toBe(200);
   }, RECEIPT_UPLOAD_TIMEOUT_MS);
 
   it("should return 401 without API key", async () => {
-    const response = await fetch(ENDPOINT, {
-      method: "POST",
-      body: buildWarrantyFormData(),
-    });
+    const { response } = await submit(buildWarrantyFormData(), {});
 
     expect(response.status).toBe(401);
   });
 
   it("should accept a valid 9-digit companyPib", async () => {
-    if (!API_KEY) {
-      throw new Error(
-        "PACMS_API_KEY must be set in .env.local to run integration tests",
-      );
-    }
-
-    const response = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: storefrontCredentialHeaders({ apiKey: API_KEY }),
-      body: buildWarrantyFormData({ companyPib: "123456789" }),
-    });
+    const { response } = await submit(
+      buildWarrantyFormData({ companyPib: "123456789" }),
+      storefrontCredentialHeaders({ apiKey: apiKey() }),
+    );
 
     expect(response.status).toBe(200);
   }, RECEIPT_UPLOAD_TIMEOUT_MS);
 
   it("should reject a malformed companyPib", async () => {
-    if (!API_KEY) {
-      throw new Error(
-        "PACMS_API_KEY must be set in .env.local to run integration tests",
-      );
-    }
-
-    const response = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: storefrontCredentialHeaders({ apiKey: API_KEY }),
-      body: buildWarrantyFormData({ companyPib: "12345" }),
-    });
+    const { response } = await submit(
+      buildWarrantyFormData({ companyPib: "12345" }),
+      storefrontCredentialHeaders({ apiKey: apiKey() }),
+    );
 
     expect(response.status).toBe(400);
   });

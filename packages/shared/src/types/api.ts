@@ -3,6 +3,9 @@
  * Do not make direct changes to the file.
  */
 
+// Written by the Consumer types module from Backend/openapi/storefront.json. Never edit it by hand:
+// the types follow the description that production runs.
+
 export interface paths {
     "/api/Security/SendLoginVerificationEmail": {
         parameters: {
@@ -13,6 +16,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * Step 1 of the passwordless login: emails a short-lived numeric verification code to the given address.
+         *     It needs no sign-in. The storefront and the admin login both use it, and a strict rate limit guards it.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -65,6 +72,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * Step 2 of the passwordless login: checks the emailed code. On success, it returns the access and refresh tokens in the body.
+         *     It needs no sign-in, and a strict rate limit guards it.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1067,6 +1078,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * Reads the caller's active cart, with its prices and totals. The server finds the cart by the signed-in user, else by the visitor_id cookie.
+         *     With no active cart, it returns an empty cart. A request with no valid visitor_id cookie gets a new one.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -1193,6 +1208,63 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/SaveCheckoutDraft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Saves a part of the Checkout draft onto the caller's cart. The request says what a save changes. It returns the
+         *     priced cart. With no active cart, it saves nothing and returns the empty cart.
+         *     The Moderate limit, not Strict (15 a minute): the checkout saves on each field's leave.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["StorefrontCheckoutDraftDTO"];
+                    "text/json": components["schemas"]["StorefrontCheckoutDraftDTO"];
+                    "application/*+json": components["schemas"]["StorefrontCheckoutDraftDTO"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontCartDTO"];
+                        "application/json": components["schemas"]["StorefrontCartDTO"];
+                        "text/json": components["schemas"]["StorefrontCartDTO"];
+                    };
                 };
                 /** @description Error */
                 default: {
@@ -1918,6 +1990,7 @@ export interface paths {
          *     storefront's preview route draws it in Draft Mode, uncached and noindex. t is the link's token
          *     (PACMS.Business.Services.AiCrons.Apply.RowPreviewLinks). The store checks it before any read, so a guess reads nothing. The answer is Not found for a
          *     token that the store did not sign, and for a row with no category page.
+         *     subject names the subject of a row that keeps a preview for each subject that it changes (ticket pacms-workspace#2757).
          */
         get: {
             parameters: {
@@ -1926,6 +1999,7 @@ export interface paths {
                     run: string;
                     key: string;
                     t: string;
+                    subject?: number;
                 };
                 header?: never;
                 path?: never;
@@ -1970,9 +2044,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Reads the listed brands, in the order that the admin gives each brand (OrderNumber). */
         get: {
             parameters: {
                 query?: {
+                    /** @description How many brands to return, from the start of the list. The server keeps it between 1 and 20. Null returns every listed brand. */
                     count?: number;
                 };
                 header?: never;
@@ -3791,9 +3867,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Reads the product page of a listed product. It returns 404 when no listed product has the slug: an unlisted product is withdrawn. */
         get: {
             parameters: {
                 query?: {
+                    /** @description The product's slug, as its website URL shows it. */
                     slug?: string;
                 };
                 header?: never;
@@ -3844,6 +3922,7 @@ export interface paths {
          *     the storefront's preview route draws in Draft Mode, uncached and noindex. t is the link's token, which the store
          *     made (PACMS.Business.Services.AiCrons.Apply.RowPreviewLinks) and checks before any read, so a guess reads nothing. Not found for a token that is not the
          *     store's, and for a row with no product page.
+         *     subject names the subject of a row that keeps a preview for each subject that it changes (ticket pacms-workspace#2757).
          */
         get: {
             parameters: {
@@ -3852,6 +3931,7 @@ export interface paths {
                     run: string;
                     key: string;
                     t: string;
+                    subject?: number;
                 };
                 header?: never;
                 path?: never;
@@ -3930,6 +4010,63 @@ export interface paths {
                         "text/plain": components["schemas"]["StorefrontProductCardWithVariantsDTO"][];
                         "application/json": components["schemas"]["StorefrontProductCardWithVariantsDTO"][];
                         "text/json": components["schemas"]["StorefrontProductCardWithVariantsDTO"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/HeldScopesOfDelivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Each product's held Scope of delivery, with each line's Fact source (PACMS.Business.Services.SpecRows.HeldScopeOfDelivery). add-products' rework read calls it with the
+         *     Scripts' key (spec pacms-workspace#3106). It carries no PACMS.WebAPI.Attributes.BrowserCallableAttribute, so the Storefront gate
+         *     opens it only to our servers and API keys.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": number[];
+                    "text/json": number[];
+                    "application/*+json": number[];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["HeldScopeOfDeliveryDTO"][];
+                        "application/json": components["schemas"]["HeldScopeOfDeliveryDTO"][];
+                        "text/json": components["schemas"]["HeldScopeOfDeliveryDTO"][];
                     };
                 };
                 /** @description Error */
@@ -4671,6 +4808,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description The text the customer types. A SKU also matches. Empty or null returns the popular items that the search box shows when it opens. */
                     q?: string;
                 };
                 header?: never;
@@ -4976,9 +5114,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["SitemapEntryDTO"][];
-                        "application/json": components["schemas"]["SitemapEntryDTO"][];
-                        "text/json": components["schemas"]["SitemapEntryDTO"][];
+                        "text/plain": components["schemas"]["SitemapSlugEntryDTO"][];
+                        "application/json": components["schemas"]["SitemapSlugEntryDTO"][];
+                        "text/json": components["schemas"]["SitemapSlugEntryDTO"][];
                     };
                 };
                 /** @description Error */
@@ -5022,9 +5160,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["SitemapEntryDTO"][];
-                        "application/json": components["schemas"]["SitemapEntryDTO"][];
-                        "text/json": components["schemas"]["SitemapEntryDTO"][];
+                        "text/plain": components["schemas"]["SitemapSlugEntryDTO"][];
+                        "application/json": components["schemas"]["SitemapSlugEntryDTO"][];
+                        "text/json": components["schemas"]["SitemapSlugEntryDTO"][];
                     };
                 };
                 /** @description Error */
@@ -5408,6 +5546,12 @@ export interface paths {
                         /** @description Alternative to BrandId for presentational websites that don't have access to brand IDs. */
                         BrandSlug?: string;
                         CompanyPib?: string;
+                        /**
+                         * Format: uuid
+                         * @description Optional. The form's own id, the same on each submit of one form: a second submit with it saves nothing,
+                         *     queues no second mail, and answers as the first did.
+                         */
+                        FormId?: string;
                     };
                 };
             };
@@ -5454,6 +5598,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description The slug of the Warranty guide page (the brand's WarrantyGuideSlug), not the brand's own slug. */
                     slug?: string;
                 };
                 header?: never;
@@ -5776,6 +5921,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Returns the signed-in caller's own user record. */
         get: {
             parameters: {
                 query?: never;
@@ -5820,7 +5966,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        ApiErrorCodes: "concurrency_conflict" | "email_not_verified" | "external_email_missing" | "external_provider_not_configured" | "foreign_key_violation" | "invalid_match_mode" | "invalid_token" | "unique_violation" | "unknown_filter_field" | "unknown_sort_field" | "validation_failed";
+        ApiErrorCodes: "concurrency_conflict" | "email_not_verified" | "external_email_missing" | "external_provider_not_configured" | "foreign_key_violation" | "invalid_match_mode" | "invalid_token" | "unknown_filter_field" | "unknown_sort_field" | "validation_failed";
         ApiErrorDTO: {
             /** Format: int32 */
             statusCode?: number;
@@ -5867,6 +6013,18 @@ export interface components {
             name: string;
             path: string;
         };
+        /**
+         * @description Our additions to the lists of the e-mail spell check library. The storefront and the admin's order fields
+         *     both read it. The rule and its reasons: `EmailTypoDomains`.
+         */
+        EmailDomainListDTO: {
+            /** @description Whole known domains ("mts.rs"). An exact match gets no suggestion. */
+            domains: string[];
+            /** @description Known second-level names ("gmail"), matched apart from the top-level domain. */
+            secondLevelDomains: string[];
+            /** @description Known top-level domains ("rs", "co.rs"). */
+            topLevelDomains: string[];
+        };
         ExternalLoginNonceDTO: {
             nonce?: string | null;
         };
@@ -5880,6 +6038,47 @@ export interface components {
             authority?: string | null;
             clientId?: string | null;
             label?: string | null;
+        };
+        /**
+         * @description What one written fact rests on (umbrella GLOSSARY.md → "Fact source"): its tier, and for a sourced fact the page's
+         *     address and its line in the source's own characters. A legacy fact's searched addresses are not here yet.
+         */
+        FactSourceDTO: {
+            /** @description A tier code (`SourceTierCodes`); `legacy` for a line no source states. */
+            tier?: string | null;
+            url?: string | null;
+            quote?: string | null;
+        };
+        /**
+         * @description One product's held Scope of delivery (`Services.SpecRows.HeldScopeOfDelivery`): the Scope of delivery lines it holds now, which a rework restates,
+         *     keeps as Legacy items or drops by name (spec pacms-workspace#3106, decisions 1 and 3).
+         */
+        HeldScopeOfDeliveryDTO: {
+            /** Format: int32 */
+            productId?: number;
+            /** @description Its items in their order, or else its description's Obim isporuke list's lines; empty when it holds neither. */
+            lines?: components["schemas"]["HeldScopeOfDeliveryLineDTO"][] | null;
+            /**
+             * @description Whether its description holds an Obim isporuke list in a shape the list finder cannot split into lines
+             *     (`ScopeOfDeliveryList`), such as "Obim isporuke: karton, bočna ručka". Then the product holds a Scope of delivery that
+             *     PACMS.Business.DTO.Storefront.Product.HeldScopeOfDeliveryDTO.Lines does not show.
+             */
+            holdsUnreadList?: boolean;
+        };
+        /**
+         * @description One held Scope of delivery line: an item's fields, or a description list's line, which has only its text. The fields mean what
+         *     `DTO.Admin.SpecRows.ScopeOfDeliveryItemDTO`'s mean.
+         */
+        HeldScopeOfDeliveryLineDTO: {
+            text?: string | null;
+            /** Format: int32 */
+            count?: number | null;
+            /** @description The item's kind (`ScopeOfDeliveryItemKinds`); null on a description list's line. */
+            kind?: string | null;
+            article?: string | null;
+            /** @description The code of the item's option; null when it names none. */
+            option?: string | null;
+            source?: components["schemas"]["FactSourceDTO"];
         };
         LoginDTO: {
             email: string;
@@ -5912,25 +6111,38 @@ export interface components {
             brandSlug: string;
             categorySlug: string;
         };
+        /**
+         * @description A sitemap entry that keeps `ModifiedAt`, since dck and sg-tools read it (stridon-presentational-websites
+         *     main 618ce7d, `packages/shared/src/lib/sitemap.ts`, read 2026-12-07).
+         */
         SitemapEntryDTO: {
             slug: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description The row's `ModifiedAt`, a row-touch stamp. A bulk save updates it, and a page change does not always update
+             *     it. So it is never a page's `lastmod`. pa-cms#1106 removes it after dck and sg-tools stop reading it.
+             */
             modifiedAt: string;
         };
         /**
-         * @description A product's entry in the product sitemap. Only this entry carries `LastCrawlerVisibleChangeAt`, and the other
-         *     sitemaps keep `SitemapEntryDTO`. The spec: pacms-workspace#2151 (Spec: a product's sitemap lastmod is its last
-         *     Crawler-visible change).
+         * @description A product's entry in the product sitemap. Only this entry carries `LastCrawlerVisibleChangeAt`, the one true
+         *     sitemap date. The spec: pacms-workspace#2151 (Spec: a product's sitemap lastmod is its last Crawler-visible change).
          */
         SitemapProductEntryDTO: {
             slug: string;
-            /** Format: date-time */
-            modifiedAt: string;
             /**
              * Format: date-time
              * @description The product's `Product.LastCrawlerVisibleChangeAt`, in UTC. Null when no change of it is known.
              */
             lastCrawlerVisibleChangeAt?: string | null;
+        };
+        /**
+         * @description A category's or a brand's sitemap entry: its slug alone. No date is known for these pages, so the entry carries
+         *     none (pa-storefront ADR 0062). The ticket: pacms-workspace#2154 (The Storefront API's sitemap responses drop
+         *     modifiedAt once no consumer reads it).
+         */
+        SitemapSlugEntryDTO: {
+            slug: string;
         };
         StorefrontAddressDTO: {
             /** Format: int64 */
@@ -6161,14 +6373,6 @@ export interface components {
         };
         StorefrontCartDTO: {
             items: components["schemas"]["StorefrontCartItemDTO"][];
-            /**
-             * @description Always empty: bundles are deleted (umbrella ADR 0174, Bundles are deleted…). A cart tab opened before
-             *     2026-11-15 runs the old storefront build. That build reads `cart.bundles.some(…)` and crashes
-             *     without the field (Sentry STOREFRONT-RS-68, Cannot read properties of undefined (reading 'some')).
-             *     pa-cms#537 (The cart has `bundles` again…) put it back on 2026-11-19. pa-cms#538 (The cart drops
-             *     its always-empty `bundles` again…) deletes it 7 days after that deploy.
-             */
-            bundles: unknown[];
             /** Format: double */
             subtotal: number;
             /**
@@ -6221,6 +6425,12 @@ export interface components {
             pickupLocationId?: number | null;
             /** @description Render-only display name of the chosen customer pickup location. */
             pickupLocationName?: string | null;
+            /**
+             * Format: int32
+             * @description The payment method the customer chose at checkout (PACMS.Business.Enums.PaymentMethodCodes), a part of the
+             *     Checkout draft; null until chosen. Order intake checks it against the delivery method, not the draft.
+             */
+            paymentMethodId?: number | null;
             discount?: components["schemas"]["StorefrontCartDiscountDTO"];
             /**
              * @description Set only on RecoverCart's answer, when the link restored nothing: why, as a
@@ -6308,6 +6518,17 @@ export interface components {
             hasDiscount: boolean;
             /** Format: int32 */
             discountPercentage?: number | null;
+            /**
+             * Format: double
+             * @description The Lowest prior price (umbrella `glossary/prices.md`) a Price cut strikes; null on every other price, and while
+             *     the market's Price cut rule is off (spec pacms-workspace#3131).
+             */
+            lowestPriorPrice?: number | null;
+            /**
+             * Format: date-time
+             * @description When the Price cut ends, in UTC; null when the price is no Price cut, and while the rule is off.
+             */
+            priceCutEndsAt?: string | null;
             variantLabel?: string | null;
             /**
              * @description The <b>Condition line</b> (umbrella `GLOSSARY.md`) of the line's product's Offer sticker, the one its
@@ -6377,6 +6598,7 @@ export interface components {
              *     is off for the page: it then renders as before. Only the storefront's category read sets it.
              */
             listingSummary?: string | null;
+            listingSpecTable?: components["schemas"]["StorefrontListingSpecTableDTO"];
             hasProducts?: boolean | null;
             subCategories: components["schemas"]["StorefrontCategoryDTO"][];
             categoryBreadcrumbs: components["schemas"]["CategoryBreadcrumbDTO"][];
@@ -6397,6 +6619,45 @@ export interface components {
             slug: string;
             /** Format: int32 */
             productCount: number;
+        };
+        /**
+         * @description A part of the Checkout draft (umbrella `glossary/cart-recovery.md`) that the checkout saves to the cart when the
+         *     customer leaves a field or makes a choice. Send only the fields that changed. A field left out (null) stays as it
+         *     is on the cart. A text field sent empty clears it. The bounds are the Order's, and an empty text passes them
+         *     (PACMS.Business.ValidationRules.OptionalStringLengthAttribute): the action reads an empty text as a clear.
+         */
+        StorefrontCheckoutDraftDTO: {
+            /** @description The customer's email. The cart keeps it in lowercase. */
+            email?: string | null;
+            /** @description The customer's name, or the contact's on a company order. */
+            fullName?: string | null;
+            phoneNumber?: string | null;
+            /** @description The street and number a courier delivers to. */
+            shippingAddress?: string | null;
+            /** @description The place a courier delivers to. Send it together with `shippingPostalCode`: the place pair moves as one. */
+            shippingCity?: string | null;
+            /** @description The postal code of that place. It reprices the cart's zone tiers. Send it together with `shippingCity`. */
+            shippingPostalCode?: string | null;
+            customerNote?: string | null;
+            /** @description The company's PIB, 9 digits. A cart with a PIB is a company order; an empty PIB clears it. */
+            companyPib?: string | null;
+            /**
+             * Format: int32
+             * @description Courier or in-store pickup (PACMS.Business.Enums.DeliveryMethodCodes). It reprices the cart.
+             */
+            deliveryMethodId?: number | null;
+            /**
+             * Format: int32
+             * @description The Pickup location. Send it with `deliveryMethodId`, as `SetDeliveryMethod` takes them. A pickup
+             *     without it keeps no location, and a courier choice clears it.
+             */
+            pickupLocationId?: number | null;
+            /**
+             * Format: int32
+             * @description The payment method the customer chose (PACMS.Business.Enums.PaymentMethodCodes). It must exist and not be retired.
+             *     The action does not check it against the delivery method: placing the order does.
+             */
+            paymentMethodId?: number | null;
         };
         /**
          * @description Courier pricing (umbrella glossary, Shipping): what courier delivery would charge a basket or
@@ -6556,6 +6817,38 @@ export interface components {
              */
             titleWithoutCode: string;
         };
+        /** @description One cell of the table. Empty PACMS.Business.DTO.Storefront.Catalog.StorefrontListingSpecTableCellDTO.Values is a cell the page shows as "—": fewer than 2 products of its type carry the label. */
+        StorefrontListingSpecTableCellDTO: {
+            /** @description The cell's values, the one the most products carry first. A number label gives one range, lowest to highest („10,8–18 V“), and another label at most 6. */
+            values: components["schemas"]["StorefrontListingSpecValueDTO"][];
+        };
+        /**
+         * @description The Listing spec table of a category (umbrella ADR 0232, decision 2; spec pacms-workspace#2938 (Spec: a Listing spec table needs two labels outside "Mere i masa"…)), composed from the catalogue of this
+         *     moment by `ListingFacts`; nobody writes it. The page shows it below the products and above the Category description.
+         *     It has two shapes. With PACMS.Business.DTO.Storefront.Catalog.StorefrontListingSpecTableDTO.RowsAreTypes, each row is a type and each column a label. Else each row is a label, with
+         *     one cell, and PACMS.Business.DTO.Storefront.Catalog.StorefrontListingSpecTableDTO.Columns is empty.
+         */
+        StorefrontListingSpecTableDTO: {
+            /** @description True when each row is a type of the category, and each cell a label of PACMS.Business.DTO.Storefront.Catalog.StorefrontListingSpecTableDTO.Columns. */
+            rowsAreTypes: boolean;
+            /** @description The labels of the columns, in order; empty when each row is a label. */
+            columns: string[];
+            rows: components["schemas"]["StorefrontListingSpecTableRowDTO"][];
+        };
+        /** @description One row of the table: a type or a label by its name, and how many listed products the row has (the 200 of „26 od 200“). */
+        StorefrontListingSpecTableRowDTO: {
+            name: string;
+            /** Format: int32 */
+            productCount: number;
+            /** @description One cell for each column, in order; one cell when the row is a label. */
+            cells: components["schemas"]["StorefrontListingSpecTableCellDTO"][];
+        };
+        /** @description One value as the page prints it, and how many products of its row carry it (the 26 of „26 od 200“). */
+        StorefrontListingSpecValueDTO: {
+            text: string;
+            /** Format: int32 */
+            productCount: number;
+        };
         StorefrontLoyaltyBalanceDTO: {
             /** Format: double */
             balance: number;
@@ -6656,6 +6949,12 @@ export interface components {
             isBulky: boolean;
             trackingNumber?: string | null;
             trackingUrl?: string | null;
+            /**
+             * @description The PACMS.Business.DTO.Storefront.Order.StorefrontOrderDTO.TrackingUrl opens the courier's search page and not the parcel, so the
+             *     customer must type PACMS.Business.DTO.Storefront.Order.StorefrontOrderDTO.TrackingNumber there. Its rule:
+             *     `CourierTrackingView.UrlOpensSearchPage`.
+             */
+            trackingUrlOpensSearchPage: boolean;
             /**
              * @description Who carried the package, in the customer's words — "D Express", or the whole sentence
              *     "Isporuku vrši naše vozilo" when our own van did and there is no number to show.
@@ -6876,6 +7175,8 @@ export interface components {
             name: string;
             postalCode: string;
             searchName: string;
+            /** @description This row is its name's Default postal code. A name has at most one marked row, and some names have none. */
+            isDefaultPostalCode: boolean;
         };
         StorefrontPlaceOrderDTO: {
             email: string;
@@ -6947,12 +7248,25 @@ export interface components {
             effectivePrice: number;
             /**
              * Format: double
-             * @description Pre-discount price. Null if no discount is active.
+             * @description The struck price, null for none: the Regular price of a Sale price while the Price cut rule is off, and the
+             *     `LowestPriorPrice` on a Price cut while it is on, so a storefront build that reads only this field strikes
+             *     the right number. A later ticket of spec pacms-workspace#3131 removes it once pa-storefront reads LowestPriorPrice.
              */
             regularPrice?: number | null;
             /** Format: int32 */
             discountPercentage?: number | null;
             hasDiscount: boolean;
+            /**
+             * Format: double
+             * @description The Lowest prior price (umbrella `glossary/prices.md`) a Price cut strikes; null on every other price, and while
+             *     the market's Price cut rule is off (spec pacms-workspace#3131).
+             */
+            lowestPriorPrice?: number | null;
+            /**
+             * Format: date-time
+             * @description When the Price cut ends, in UTC; null when the price is no Price cut, and while the rule is off.
+             */
+            priceCutEndsAt?: string | null;
             /**
              * @description Null when the product has no media. See ADR 0031 (an absent image is no media row, never a
              *                 placeholder).
@@ -7042,12 +7356,25 @@ export interface components {
             effectivePrice: number;
             /**
              * Format: double
-             * @description Pre-discount price. Null if no discount is active.
+             * @description The struck price, null for none: the Regular price of a Sale price while the Price cut rule is off, and the
+             *     `LowestPriorPrice` on a Price cut while it is on, so a storefront build that reads only this field strikes
+             *     the right number. A later ticket of spec pacms-workspace#3131 removes it once pa-storefront reads LowestPriorPrice.
              */
             regularPrice?: number | null;
             /** Format: int32 */
             discountPercentage?: number | null;
             hasDiscount: boolean;
+            /**
+             * Format: double
+             * @description The Lowest prior price (umbrella `glossary/prices.md`) a Price cut strikes; null on every other price, and while
+             *     the market's Price cut rule is off (spec pacms-workspace#3131).
+             */
+            lowestPriorPrice?: number | null;
+            /**
+             * Format: date-time
+             * @description When the Price cut ends, in UTC; null when the price is no Price cut, and while the rule is off.
+             */
+            priceCutEndsAt?: string | null;
             /**
              * @description Null when the product has no media. See ADR 0031 (an absent image is no media row, never a
              *                 placeholder).
@@ -7153,12 +7480,25 @@ export interface components {
             effectivePrice: number;
             /**
              * Format: double
-             * @description Pre-discount price. Null if no discount is active.
+             * @description The struck price, null for none: the Regular price of a Sale price while the Price cut rule is off, and the
+             *     `LowestPriorPrice` on a Price cut while it is on, so a storefront build that reads only this field strikes
+             *     the right number. A later ticket of spec pacms-workspace#3131 removes it once pa-storefront reads LowestPriorPrice.
              */
             regularPrice?: number | null;
             /** Format: int32 */
             discountPercentage?: number | null;
             hasDiscount: boolean;
+            /**
+             * Format: double
+             * @description The Lowest prior price (umbrella `glossary/prices.md`) a Price cut strikes; null on every other price, and while
+             *     the market's Price cut rule is off (spec pacms-workspace#3131).
+             */
+            lowestPriorPrice?: number | null;
+            /**
+             * Format: date-time
+             * @description When the Price cut ends, in UTC; null when the price is no Price cut, and while the rule is off.
+             */
+            priceCutEndsAt?: string | null;
             /**
              * @description Null when the product has no media. See ADR 0031 (an absent image is no media row, never a
              *                 placeholder).
@@ -7373,6 +7713,17 @@ export interface components {
             /** Format: int32 */
             discountPercentage?: number | null;
             hasDiscount: boolean;
+            /**
+             * Format: double
+             * @description The Lowest prior price (umbrella `glossary/prices.md`) a Price cut strikes; null on every other price, and while
+             *     the market's Price cut rule is off (spec pacms-workspace#3131).
+             */
+            lowestPriorPrice?: number | null;
+            /**
+             * Format: date-time
+             * @description When the Price cut ends, in UTC; null when the price is no Price cut, and while the rule is off.
+             */
+            priceCutEndsAt?: string | null;
             isOrderable: boolean;
             isAooso: boolean;
             /**
@@ -7424,9 +7775,16 @@ export interface components {
             minOrderQuantity: number;
             warehouseAvailability: components["schemas"]["StorefrontWarehouseAvailabilityDTO"][];
         };
+        /**
+         * @description A product listing request: the filters, the sort and the page of the website's product grid.
+         *     Every filter is optional, and the filters combine with AND.
+         */
         StorefrontProductsFilterDTO: {
+            /** @description The slug of a category. The listing holds the products of this category and of every category below it. Null or empty means no category filter. */
             categorySlug?: string | null;
+            /** @description The slugs of the brands to show. A product of any of these brands matches. Empty means no brand filter. */
             brandSlugs: string[];
+            /** @description The slugs of the tags to show. A product with any of these tags matches. Empty means no tag filter. */
             tagSlugs: string[];
             /**
              * @description Attribute facets the customer ticked, one entry per attribute code (workspace
@@ -7435,12 +7793,24 @@ export interface components {
              *     widening: an older backend ignores it, which is harmless.
              */
             attributeFilters: components["schemas"]["StorefrontAttributeFilterDTO"][];
-            /** Format: double */
+            /**
+             * Format: double
+             * @description The lowest selling price to show. A product matches when its most expensive variant costs at least this much. Null means no lower bound.
+             */
             minPrice?: number | null;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description The highest selling price to show. A product matches when its cheapest variant costs at most this much. Null means no upper bound.
+             */
             maxPrice?: number | null;
+            /** @description True shows only the products that a customer can order now: in stock, or AOOSO. Null or false shows every product. */
             isOrderable?: boolean | null;
+            /**
+             * @description The sort key: "price-asc" (cheapest first) or "price-desc" (most expensive first). In both, orderable products come first.
+             *     Null or another value gives the default sort: in-stock first, then AOOSO, then the rest. With a SearchTerm and no sort, the search relevance order stays.
+             */
             sortBy?: string | null;
+            /** @description The search text. The listing then holds only the products that the search matches. Null or empty means no search. */
             searchTerm?: string | null;
             /**
              * Format: int32
@@ -7576,6 +7946,17 @@ export interface components {
             isBulky: boolean;
             /** Format: int32 */
             orderNumber: number;
+            /**
+             * Format: double
+             * @description The Long parcel surcharge in dinars this tier adds for a product whose longest side is over
+             *     PACMS.Business.DTO.Storefront.Checkout.StorefrontShippingTierDTO.LongParcelSurchargeAboveCm; null when the tier has none. The Delivery price list states it.
+             */
+            longParcelSurcharge?: number | null;
+            /**
+             * Format: double
+             * @description The longest side in centimetres above which PACMS.Business.DTO.Storefront.Checkout.StorefrontShippingTierDTO.LongParcelSurcharge applies; null when the tier has no surcharge.
+             */
+            longParcelSurchargeAboveCm?: number | null;
         };
         StorefrontSiteSettingsDTO: {
             displayedPhone: string;
@@ -7586,6 +7967,7 @@ export interface components {
              *     field on the same always-bodied document as the announcement, for the same 204 reason.
              */
             upcomingClosures?: components["schemas"]["StorefrontFirmClosureDTO"][] | null;
+            emailDomains: components["schemas"]["EmailDomainListDTO"];
         };
         /**
          * @description One spec row on the product page (workspace GLOSSARY.md → "Spec sheet"); the list's order IS the page's
@@ -7803,11 +8185,6 @@ export interface components {
             metaDescription: string;
             brandSlug: string;
             brandName: string;
-            /**
-             * Format: date-time
-             * @description The brand's last save, which stands for the page's last change: any save of the brand moves it.
-             */
-            modifiedAt: string;
         };
         /**
          * @description A brand's Warranty guide, `/kako-produziti-garanciju/<slug>`: its HTML, and the brand's registration, which
@@ -7868,6 +8245,7 @@ export interface components {
             /** Format: int64 */
             id?: number;
         };
+        /** @description A person with an account: a customer who registered on the website, or a team member who signs in to the admin. Roles give the person permissions in the admin. */
         UserDTO: {
             /** Format: int64 */
             id?: number;
@@ -7877,15 +8255,25 @@ export interface components {
             createdAt?: string | null;
             /** Format: date-time */
             modifiedAt?: string | null;
+            /** @description The email address the person signs in with. It must be unique among users. The store sends the account's emails to this address. */
             email?: string | null;
+            /** @description The person's first name. The customer sets it on the account profile page of the website. */
             firstName?: string | null;
+            /** @description The person's last name. The customer sets it on the account profile page of the website. */
             lastName?: string | null;
+            /** @description The first name and the last name, joined with a space. Set by the database from `FirstName` and `LastName`; a save ignores it. Null when both are empty. The admin signs a team member's actions with it, or with the email when null. */
             fullName?: string | null;
+            /** @description The person's phone number, as the customer types it on the account profile page of the website. An order keeps its own phone number, so a change here does not change an order. */
             phoneNumber?: string | null;
+            /** @description When true, the person cannot sign in or use any permission, and earns and spends no loyalty credit. Null means not disabled. Only a user with the UpdateUser permission can change it. */
             isDisabled?: boolean | null;
+            /** @description When true, the store sends this customer no abandoned-cart emails. The customer sets it on the profile page or with the unsubscribe link in an email. */
             hasOptedOutOfCartEmails?: boolean | null;
+            /** @description When true, the store sends this customer no price-drop emails for products on the wishlist. The customer sets it on the profile page or with the unsubscribe link in an email. */
             hasOptedOutOfPriceDropEmails?: boolean | null;
+            /** @description When true, the store sends this customer no Loyalty program emails (credit expiry warnings, monthly summaries, rewards). The customer sets it on the profile page or with the unsubscribe link in an email. */
             hasOptedOutOfLoyaltyEmails?: boolean | null;
+            /** @description The customer's own referral code for the Loyalty program: 8 capital letters and digits, unique among users. Set by the server when the program is on; null until then. Another customer enters it to get a referral reward. */
             referralCode?: string | null;
             /** Format: int64 */
             referredByUserId?: number | null;

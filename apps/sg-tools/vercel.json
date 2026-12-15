@@ -2,6 +2,9 @@
   "framework": "nextjs",
   "buildCommand": "pnpm run build",
   "regions": ["fra1"],
+  "git": {
+    "deploymentEnabled": { "**": false, "main": true, "production": true }
+  },
   "headers": [
     {
       "source": "/(.*)",
