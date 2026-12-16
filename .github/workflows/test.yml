@@ -62,8 +62,6 @@ jobs:
       - run: pnpm test
 
   integration:
-    # Its secrets live in the `base` Environment, which only the Base branch may use (umbrella ADR 0295 decision 7).
-    environment: base
     name: Integration tests
     needs: unit
     # Runs on a push to main (our change) and on the nightly schedule (drift). Skipped on PRs:
