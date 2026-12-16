@@ -2529,6 +2529,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/Storefront/LookupCompanyByPib": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The company the NBS registry names for a PIB, for the checkout's line under the PIB field.
+         *     Every failure answers no company. The answer is kept by PIB, and PlaceOrder writes the company's name
+         *     from it (PACMS.Business.Services.DomainServices.CompanyRegistryLookup).
+         *     It has the Strict limit per caller key, as SetCartEmail has. Each ask the cache misses scrapes a public NBS page.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    pib?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontCompanyLookupDTO"];
+                        "application/json": components["schemas"]["StorefrontCompanyLookupDTO"];
+                        "text/json": components["schemas"]["StorefrontCompanyLookupDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/Storefront/PlaceOrder": {
         parameters: {
             query?: never;
@@ -6112,17 +6166,14 @@ export interface components {
             categorySlug: string;
         };
         /**
-         * @description A sitemap entry that keeps `ModifiedAt`, since dck and sg-tools read it (stridon-presentational-websites
-         *     main 618ce7d, `packages/shared/src/lib/sitemap.ts`, read 2026-12-07).
+         * @description A product's sitemap entry by brand, or a tag's sitemap entry: its slug alone, for the reason of
+         *     `SitemapSlugEntryDTO`. It has that class's shape, but keeps its own name: dck and sg-tools name the schema
+         *     `SitemapEntryDTO` (stridon-presentational-websites main 286d4c2, `packages/shared/src/types/products.ts`,
+         *     read 2026-12-13). The ticket: pa-cms#1106 (The Storefront API's SitemapProductsByBrand and SitemapTags drop
+         *     modifiedAt).
          */
         SitemapEntryDTO: {
             slug: string;
-            /**
-             * Format: date-time
-             * @description The row's `ModifiedAt`, a row-touch stamp. A bulk save updates it, and a page change does not always update
-             *     it. So it is never a page's `lastmod`. pa-cms#1106 removes it after dck and sg-tools stop reading it.
-             */
-            modifiedAt: string;
         };
         /**
          * @description A product's entry in the product sitemap. Only this entry carries `LastCrawlerVisibleChangeAt`, the one true
@@ -6658,6 +6709,21 @@ export interface components {
              *     The action does not check it against the delivery method: placing the order does.
              */
             paymentMethodId?: number | null;
+        };
+        /**
+         * @description A company as the NBS registry names it, for the checkout's line under a valid PIB ("✓ name, town").
+         *     Render-only response DTO: [Required] only, no StringLength (nothing validates it outbound).
+         */
+        StorefrontCompanyDTO: {
+            name: string;
+            city: string;
+        };
+        /**
+         * @description The answer of the checkout's PIB lookup. It is a document with a nullable field, so "no company" is a 200
+         *     (pa-cms CODING_STANDARDS.md → "DTOs").
+         */
+        StorefrontCompanyLookupDTO: {
+            company?: components["schemas"]["StorefrontCompanyDTO"];
         };
         /**
          * @description Courier pricing (umbrella glossary, Shipping): what courier delivery would charge a basket or
