@@ -4093,9 +4093,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Each product's held Scope of delivery, with each line's Fact source (PACMS.Business.Services.SpecRows.HeldScopeOfDelivery). add-products' rework read calls it with the
-         *     Scripts' key (spec pacms-workspace#3106). It carries no PACMS.WebAPI.Attributes.BrowserCallableAttribute, so the Storefront gate
-         *     opens it only to our servers and API keys.
+         * Each product's held Scope of delivery, with each line's Fact source and the packaging its maker number tells (PACMS.Business.Services.SpecRows.HeldScopeOfDelivery).
+         *     add-products' rework read calls it with the Scripts' key (spec pacms-workspace#3106). It carries no
+         *     PACMS.WebAPI.Attributes.BrowserCallableAttribute, so the Storefront gate opens it only to our servers and API keys.
          */
         post: {
             parameters: {
@@ -4780,59 +4780,6 @@ export interface paths {
                         "application/json": components["schemas"]["StorefrontSubmitReviewResultDTO"];
                         "text/json": components["schemas"]["StorefrontSubmitReviewResultDTO"];
                     };
-                };
-                /** @description Error */
-                default: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiErrorDTO"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/Storefront/SubmitServiceReviewByToken": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Rates the purchase experience (delivery, service) for the invitation's order — the ask
-         *     chained after a product review on the same page. Anonymous like its siblings: the signed
-         *     token proves the order.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["StorefrontSubmitServiceReviewByTokenDTO"];
-                    "text/json": components["schemas"]["StorefrontSubmitServiceReviewByTokenDTO"];
-                    "application/*+json": components["schemas"]["StorefrontSubmitServiceReviewByTokenDTO"];
-                };
-            };
-            responses: {
-                /** @description Success */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
                 };
                 /** @description Error */
                 default: {
@@ -6118,6 +6065,12 @@ export interface components {
              *     PACMS.Business.DTO.Storefront.Product.HeldScopeOfDeliveryDTO.Lines does not show.
              */
             holdsUnreadList?: boolean;
+            /**
+             * @description The packaging its maker number tells by a Packaging code rule of its brand (`Services.SpecRows.PackagingCode`): a
+             *     `case_type` option's code, `carton` among them. Null where no rule tells one. A write whose packaging item states
+             *     another option is refused (`ScopeOfDeliveryRules.PackagingContradictsCode`).
+             */
+            packaging?: string | null;
         };
         /**
          * @description One held Scope of delivery line: an item's fields, or a description list's line, which has only its text. The fields mean what
@@ -7089,17 +7042,6 @@ export interface components {
             promisedDeliveryLatestWorkingDays?: number | null;
             items: components["schemas"]["StorefrontOrderItemDTO"][];
             /**
-             * @description Order-level invitation to rate the purchase EXPERIENCE (`ServiceReview`) — a
-             *     `/recenzija/{token}` link. Non-null ⇔ the customer may rate the service now AND
-             *     this link lands on a screen that shows the question: goods delivered, order has an
-             *     e-mail, no service review yet, and at least one product of the order already reviewed
-             *     (the ticket names a reviewed product — see the minting comment in OrderQueries; with
-             *     nothing reviewed the per-item PACMS.Business.DTO.Storefront.Order.StorefrontOrderItemDTO.ReviewToken links
-             *     own the path). The storefront reads it no more, since its service stars left
-             *     (pacms-workspace#2096).
-             */
-            serviceReviewToken?: string | null;
-            /**
              * @description The Google review link (PACMS.Business.Configuration.MarketingMailSettings.GoogleReviewLink). When it is set, a Completed
              *     order's page shows the Google button above the problem line. Null shows the problem line alone.
              */
@@ -7957,11 +7899,6 @@ export interface components {
              */
             otherItems: components["schemas"]["StorefrontReviewableItemDTO"][];
             /**
-             * @description True once the order carries a PACMS.Business.Entities.ServiceReview. The storefront reads it no
-             *     more, since its service stars left (pacms-workspace#2096).
-             */
-            hasServiceReview: boolean;
-            /**
              * @description The Google review link (PACMS.Business.Configuration.MarketingMailSettings.GoogleReviewLink). When it is set, the thank-you
              *     and already-reviewed screens show the Google button above the problem line. Null shows the
              *     problem line alone. The storefront never holds its own copy.
@@ -8105,24 +8042,6 @@ export interface components {
         StorefrontSubmitReviewResultDTO: {
             isPublished: boolean;
             otherItems: components["schemas"]["StorefrontReviewableItemDTO"][];
-            hasServiceReview: boolean;
-        };
-        /**
-         * @description A rating of the purchase experience, on the strength of the same invitation token — the
-         *     token proves the order, and the product it names is irrelevant here, so ANY of the order's
-         *     line tokens authorises this write.
-         */
-        StorefrontSubmitServiceReviewByTokenDTO: {
-            token: string;
-            /** Format: int32 */
-            rating: number;
-            /**
-             * @description Null means "no comment provided", never "clear the comment": the page submits the star
-             *     click alone first and offers the comment as a follow-up write, so a later rating-only
-             *     submit must not erase an earlier comment (same silence-is-not-an-instruction rule the
-             *     bulk updates follow).
-             */
-            comment?: string | null;
         };
         StorefrontTagCardDTO: {
             /** Format: int32 */
