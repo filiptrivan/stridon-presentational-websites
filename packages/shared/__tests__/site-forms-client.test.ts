@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/lib/report-error", () => ({ reportError: vi.fn() }));
@@ -125,4 +128,13 @@ describe("an answer that is not a success", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(reportError).toHaveBeenCalledTimes(1);
   });
+});
+
+// Next puts a NEXT_PUBLIC_ value in the browser bundle only where the code names it literally. A
+// lookup by a computed name passes every case above, since a test's env is the real one, and is
+// undefined in the browser, so every form would fail.
+it("reads its address as a literal process.env.NEXT_PUBLIC_API_URL, which Next bundles", () => {
+  const source = readFileSync(resolve(__dirname, "../src/lib/site-forms-client.ts"), "utf8");
+  expect(source).toContain("process.env.NEXT_PUBLIC_API_URL;");
+  expect(source).not.toMatch(/process\.env\[/);
 });

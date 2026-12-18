@@ -265,7 +265,7 @@
         "messageMax": "The message can be at most 2000 characters",
         "invalid": "Some details are not valid. Please check the form.",
         "unavailable": "Messages cannot be sent right now. Please try again later.",
-        "send": "The message could not be sent. Please try again later."
+        "failed": "The message could not be sent. Please try again later."
       }
     }
   },
@@ -342,7 +342,7 @@
         "registrationNumber": "The registration number must be exactly 8 digits",
         "invalid": "Some details are not valid. Please check the form.",
         "unavailable": "Requests cannot be sent right now. Please try again later.",
-        "send": "The request could not be sent. Please try again later."
+        "failed": "The request could not be sent. Please try again later."
       }
     }
   },

@@ -265,7 +265,7 @@
         "messageMax": "Poruka može imati najviše 2000 karaktera",
         "invalid": "Podaci nisu ispravni. Proveri unos.",
         "unavailable": "Slanje poruke trenutno nije moguće. Pokušaj ponovo kasnije.",
-        "send": "Slanje poruke nije uspelo. Pokušaj ponovo kasnije."
+        "failed": "Slanje poruke nije uspelo. Pokušaj ponovo kasnije."
       }
     }
   },
@@ -342,7 +342,7 @@
         "registrationNumber": "Matični broj mora imati tačno 8 cifara",
         "invalid": "Podaci nisu ispravni. Proveri unos.",
         "unavailable": "Slanje zahteva trenutno nije moguće. Pokušaj ponovo kasnije.",
-        "send": "Slanje zahteva nije uspelo. Pokušaj ponovo kasnije."
+        "failed": "Slanje zahteva nije uspelo. Pokušaj ponovo kasnije."
       }
     }
   },

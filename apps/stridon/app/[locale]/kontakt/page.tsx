@@ -53,7 +53,7 @@ export default async function Page({ params }: Props) {
       sendErrors={{
         invalid: t("form.errors.invalid"),
         unavailable: t("form.errors.unavailable"),
-        failed: t("form.errors.send"),
+        failed: t("form.errors.failed"),
       }}
     />
   );

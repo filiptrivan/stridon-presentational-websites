@@ -54,7 +54,7 @@ const B2bForm = () => {
       return;
     }
 
-    toast.error(t(`errors.${outcome === "failed" ? "send" : outcome}`));
+    toast.error(t(`errors.${outcome}`));
   };
 
   return (
