@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AUTOCOMPLETE_BUDGET_MS,
-  THIRD_PARTY_BUDGET_MS,
   budgetMsFor,
 } from "../src/lib/request-budget";
 
@@ -48,9 +47,8 @@ describe("budgetMsFor", () => {
     expect(AUTOCOMPLETE_BUDGET_MS).toBeLessThan(budgetMsFor("auxiliary"));
   });
 
-  it("does not lift the fixed budgets outside a serve — neither ever prerenders", () => {
+  it("does not lift the autocomplete budget outside a serve — it never prerenders", () => {
     vi.stubEnv("NEXT_PHASE", "phase-production-build");
     expect(AUTOCOMPLETE_BUDGET_MS).toBeLessThan(10_000);
-    expect(THIRD_PARTY_BUDGET_MS).toBeLessThan(10_000);
   });
 });

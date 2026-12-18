@@ -32,10 +32,8 @@ export const config: BrandConfig = {
   contactDescription:
     "Kontaktiraj DCK Srbija - pitanja o alatima, pomoć pri izboru proizvoda ili saradnja. Tu smo da pomognemo.",
 
-  emailSender: { name: "DCK Srbija", email: "noreply@dcksrbija.rs" },
-  emailRecipient: { name: "DCK Srbija", email: "aleksa.trivan@stridon.rs" },
-  emailSubject: "DCK Srbija - Kontakt forma",
-  emailHeading: "Nova poruka sa dcksrbija.rs",
+  formSite: "dcksrbija.rs",
+  hasNewsletter: true,
 
   heroGradient:
     "bg-[radial-gradient(86.02%_172.05%_at_50%_-40%,rgba(214,0,28,0.4)_0%,rgba(255,255,255,0)_80%)]",

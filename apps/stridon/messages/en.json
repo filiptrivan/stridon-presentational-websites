@@ -18,16 +18,8 @@
   },
   "Footer": {
     "tagline": "The leading distributor of professional tools in Serbia.",
-    "newsletterTitle": "Newsletter",
-    "newsletterDescription": "Keep up with news and special offers.",
     "products": "Products",
     "company": "Company",
-    "newsletter": {
-      "placeholder": "your@email.com",
-      "submit": "Subscribe",
-      "submitting": "Subscribing...",
-      "success": "You have been subscribed to the newsletter."
-    },
     "links": {
       "allBrands": "All brands",
       "catalogs": "Catalogs",

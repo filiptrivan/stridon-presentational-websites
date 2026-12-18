@@ -75,7 +75,7 @@ const B2bPage = async ({ params }: Props) => {
           {/* The form is already `max-w-3xl w-full`, same as the shared contact
               page; it only needed a parent that centres it. */}
           <Container className="mt-8 flex justify-center">
-            <B2bForm locale={locale as Locale} />
+            <B2bForm />
           </Container>
         </Wrapper>
       </Section>

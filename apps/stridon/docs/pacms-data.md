@@ -30,7 +30,9 @@ Everything this site shows about brands and catalogs comes from the PACMS API (`
 
 ## B2B form
 
-`lib/actions/b2b.ts` mails the request through Brevo to office@stridon.rs, because PACMS has no endpoint for dealer applications. `lib/schemas/b2b.ts` mirrors the old site's eight fields (PIB exactly 9 digits, registration number 8) and is a factory, because every message in it is shown to the visitor in their language. The action passes `THIRD_PARTY_BUDGET_MS` to its fetch, like the shared contact action.
+`components/b2b-form.tsx` posts the request from the browser to the backend's `SendB2bRequest` action, through `sendB2bRequest` in `packages/shared/src/lib/site-forms-client.ts`. The backend commits an outbox message and mails the request to office@stridon.rs after the commit (umbrella ADR 0301). `lib/schemas/b2b.ts` mirrors the old site's eight fields (PIB exactly 9 digits, registration number 8) and is a factory, because every message in it is shown to the visitor in their language. The backend checks the same rules again.
+
+stridon.rs has no newsletter (pacms-workspace#4392): brand-config's `hasNewsletter: false` hides the footer's form.
 
 ## Caching
 

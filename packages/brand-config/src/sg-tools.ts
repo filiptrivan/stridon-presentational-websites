@@ -32,10 +32,8 @@ export const config: BrandConfig = {
   contactDescription:
     "Kontaktiraj SG TOOLS - pitanja o alatima, pomoć pri izboru proizvoda ili saradnja. Tu smo da pomognemo.",
 
-  emailSender: { name: "SG TOOLS", email: "noreply@sgtools.rs" },
-  emailRecipient: { name: "SG TOOLS", email: "aleksa.trivan@stridon.rs" },
-  emailSubject: "SG TOOLS - Contact Form",
-  emailHeading: "Nova poruka sa sgtools.rs",
+  formSite: "sgtools.rs",
+  hasNewsletter: true,
 
   heroGradient:
     "bg-[radial-gradient(86.02%_172.05%_at_50%_-40%,rgba(180,42,55,0.85)_0%,rgba(5,5,5,0)_80%)]",

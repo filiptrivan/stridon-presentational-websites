@@ -5,8 +5,9 @@
 // which is the real reason it is a separate module: api.ts drags in @brand/config
 // and a module-load read of API_URL, and needs env stubs and a mock to test.
 //
-// Covered: the cached catalog reads (budgetMsFor), the autocomplete route handler,
-// and the Brevo calls. Not covered: Next's own refresh of an expired Data Cache
+// Covered: the cached catalog reads (budgetMsFor) and the autocomplete route
+// handler. The forms post from the browser, with their own budget
+// (`SITE_FORM_BUDGET_MS` in site-forms-client.ts). Not covered: Next's own refresh of an expired Data Cache
 // entry, which replays the read without our signal (see `signal` in api.ts), and
 // ONE deliberate exclusion, documented at the bottom.
 //
@@ -71,14 +72,6 @@ export function budgetMsFor(tier: FetchTier): number {
 // more and the answer is stale anyway. Measured backend autocomplete is 50-285ms,
 // so this is ~7x headroom. No build/dev lift — a route handler never prerenders.
 export const AUTOCOMPLETE_BUDGET_MS = 2_000;
-
-// Brevo (contact form send, newsletter upsert). Matches pa-storefront's number for
-// the same two calls. The newsletter upsert is idempotent (`updateEnabled: true`);
-// the contact send is not, so a timeout that fires after Brevo accepted can produce
-// a duplicate email if the visitor resubmits. Accepted: the blast radius is one
-// extra message in the store's own inbox, with no DB row and nothing sent to the
-// customer — which is exactly what makes it different from the warranty POST below.
-export const THIRD_PARTY_BUDGET_MS = 5_000;
 
 // Deliberately NOT copied from pa-storefront: its per-tier retry (critical retries
 // once, auxiliary never). It buys riding out a sub-second blip, at the cost of a

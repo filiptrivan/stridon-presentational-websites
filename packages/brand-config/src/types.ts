@@ -38,11 +38,15 @@ export interface BrandConfig {
   whereToBuyDescription: string;
   contactDescription: string;
 
-  // Email (contact form)
-  emailSender: { name: string; email: string };
-  emailRecipient: { name: string; email: string };
-  emailSubject: string;
-  emailHeading: string;
+  // Forms
+  /**
+   * The site's host as the backend's form actions name it ("dcksrbija.rs"). The
+   * backend keys each site's Brevo list, mail sender, inbox and subject by it
+   * (pa-cms `Market:FormSites`), so those values live there, not here.
+   */
+  formSite: string;
+  /** Whether the footer shows the newsletter signup. stridon.rs has no list. */
+  hasNewsletter: boolean;
 
   // Hero header
   heroGradient: string;

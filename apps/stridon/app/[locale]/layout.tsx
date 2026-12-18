@@ -170,16 +170,8 @@ export default async function Layout({
         headerCta: nav("headerCta"),
       }}
       footerLabels={{
-        newsletterTitle: footer("newsletterTitle"),
-        newsletterDescription: footer("newsletterDescription"),
         products: footer("products"),
         company: footer("company"),
-      }}
-      newsletterLabels={{
-        placeholder: footer("newsletter.placeholder"),
-        submit: footer("newsletter.submit"),
-        submitting: footer("newsletter.submitting"),
-        success: footer("newsletter.success"),
       }}
       footerTagline={footer("tagline")}
       // brand-config spells both of these in Serbian and cannot vary by locale.

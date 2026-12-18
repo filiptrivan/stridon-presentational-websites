@@ -1,12 +1,12 @@
 "use client";
 
-import { sendB2bRequest } from "@/lib/actions/b2b";
 import {
   B2B_FIELDS,
   createB2bRequestSchema,
   type B2bRequestData,
 } from "@/lib/schemas/b2b";
-import type { Locale } from "@brand/i18n/config";
+import { getBrandConfig } from "@brand/config";
+import { sendB2bRequest } from "@brand/shared/lib/site-forms-client";
 import { Button } from "@brand/ui/button";
 import { Input } from "@brand/ui/input";
 import { Label } from "@brand/ui/label";
@@ -17,7 +17,7 @@ import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-const B2bForm = ({ locale }: { locale: Locale }) => {
+const B2bForm = () => {
   const t = useTranslations("B2b.form");
   // Rebuilt only when the language changes; a new schema object on every render
   // would reset the resolver and with it the validation state.
@@ -46,18 +46,15 @@ const B2bForm = ({ locale }: { locale: Locale }) => {
   });
 
   const onSubmit = async (data: B2bRequestData) => {
-    // The action revalidates server-side and needs the locale explicitly:
-    // `next/root-params` does not work inside a Server Action, permanently, so
-    // it has no way of knowing which language to answer in.
-    const result = await sendB2bRequest(data, locale);
+    const outcome = await sendB2bRequest(getBrandConfig().formSite, data);
 
-    if (result.success) {
+    if (outcome === "sent") {
       toast.success(t("success"));
       reset();
       return;
     }
 
-    toast.error(result.error);
+    toast.error(t(`errors.${outcome === "failed" ? "send" : outcome}`));
   };
 
   return (

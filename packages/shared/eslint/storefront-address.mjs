@@ -3,6 +3,8 @@
 //
 // Each app's eslint.config.mjs spreads `storefrontAddressConfig`. Allowed:
 // - the shared API library: packages/shared/src/lib/storefront-client.ts and api.ts;
+// - the browser client of the form actions, packages/shared/src/lib/site-forms-client.ts. Those
+//   actions are anonymous, and a brand origin may call them only without a credential;
 // - the generated OpenAPI types, packages/shared/src/types/api.ts, which name each route;
 // - a test file: an integration suite makes its own typed `openapi-fetch` client, to see what
 //   crosses HTTP, and takes its headers from `storefrontCredentialHeaders()`; a unit test mocks
@@ -13,8 +15,9 @@
 const STOREFRONT_ADDRESS = "/api/Storefront";
 
 const MESSAGE =
-  "A Storefront API address belongs only in packages/shared/src/lib/storefront-client.ts or " +
-  "api.ts. Call their functions: they carry the credential and throw without one.";
+  "A Storefront API address belongs only in packages/shared/src/lib/storefront-client.ts, " +
+  "api.ts or site-forms-client.ts. Call their functions: the first two carry the credential " +
+  "and throw without one.";
 
 const noStorefrontAddress = {
   meta: {
@@ -47,6 +50,7 @@ export const storefrontAddressConfig = [
     ignores: [
       "**/packages/shared/src/lib/storefront-client.ts",
       "**/packages/shared/src/lib/api.ts",
+      "**/packages/shared/src/lib/site-forms-client.ts",
       "**/packages/shared/src/types/api.ts",
       "**/*.test.{ts,tsx}",
     ],

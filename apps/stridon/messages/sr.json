@@ -18,16 +18,8 @@
   },
   "Footer": {
     "tagline": "Vodeći distributer profesionalnog alata u Srbiji.",
-    "newsletterTitle": "Newsletter",
-    "newsletterDescription": "Budi u toku sa novostima i akcijama.",
     "products": "Proizvodi",
     "company": "Kompanija",
-    "newsletter": {
-      "placeholder": "tvoj@email.com",
-      "submit": "Prijavi se",
-      "submitting": "Prijavljuje se...",
-      "success": "Uspešno si se prijavio/la na newsletter!"
-    },
     "links": {
       "allBrands": "Svi brendovi",
       "catalogs": "Katalozi",

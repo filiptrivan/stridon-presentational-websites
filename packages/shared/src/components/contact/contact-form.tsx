@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Send } from "lucide-react";
+import { getBrandConfig } from "@brand/config";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -11,7 +12,10 @@ import {
   type ContactFormData,
   type ContactErrorMessages,
 } from "@brand/shared/lib/schemas/contact";
-import type { ActionResult } from "@brand/shared/types/actions";
+import {
+  sendContactMessage,
+  type SiteFormOutcome,
+} from "@brand/shared/lib/site-forms-client";
 import { Button } from "@brand/ui/button";
 import { Input } from "@brand/ui/input";
 import { Label } from "@brand/ui/label";
@@ -29,19 +33,29 @@ const DEFAULT_LABELS = {
 
 export type ContactFormLabels = Partial<typeof DEFAULT_LABELS>;
 
+const DEFAULT_SEND_ERRORS: Record<Exclude<SiteFormOutcome, "sent">, string> = {
+  invalid: "Podaci nisu ispravni. Proveri unos.",
+  unavailable: "Slanje poruke trenutno nije moguće. Pokušaj ponovo kasnije.",
+  failed: "Slanje poruke nije uspelo. Pokušaj ponovo kasnije.",
+};
+
+/** The message of each send outcome that is not a success. Serbian when not supplied. */
+export type ContactSendErrors = Partial<typeof DEFAULT_SEND_ERRORS>;
+
 interface ContactFormProps {
-  submitContact: (data: ContactFormData) => Promise<ActionResult>;
   labels?: ContactFormLabels;
   /** Field-level validation messages. Serbian when not supplied. */
   errorMessages?: ContactErrorMessages;
+  sendErrors?: ContactSendErrors;
 }
 
 const ContactForm = ({
-  submitContact,
   labels,
   errorMessages,
+  sendErrors,
 }: ContactFormProps) => {
   const t = { ...DEFAULT_LABELS, ...labels };
+  const sendError = { ...DEFAULT_SEND_ERRORS, ...sendErrors };
   // Rebuilt only when the language changes; a new schema object every render
   // would reset the resolver and with it the validation state.
   const schema = useMemo(
@@ -59,13 +73,13 @@ const ContactForm = ({
   });
 
   const onSubmit = async (data: ContactFormData) => {
-    const result = await submitContact(data);
+    const outcome = await sendContactMessage(getBrandConfig().formSite, data);
 
-    if (result.success) {
+    if (outcome === "sent") {
       toast.success(t.success);
       reset();
     } else {
-      toast.error(result.error);
+      toast.error(sendError[outcome]);
     }
   };
 

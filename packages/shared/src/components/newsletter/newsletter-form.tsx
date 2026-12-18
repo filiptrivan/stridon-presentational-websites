@@ -5,7 +5,11 @@ import { Loader2, Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { subscribeNewsletter } from "@brand/shared/lib/actions/newsletter";
+import { getBrandConfig } from "@brand/config";
+import {
+  subscribeToNewsletter,
+  type SiteFormOutcome,
+} from "@brand/shared/lib/site-forms-client";
 import {
   newsletterSchema,
   type NewsletterFormData,
@@ -22,6 +26,13 @@ const DEFAULT_LABELS = {
 
 export type NewsletterFormLabels = Partial<typeof DEFAULT_LABELS>;
 
+/** The message of each outcome that is not a success. Only the Serbian sites have a newsletter. */
+const ERRORS: Record<Exclude<SiteFormOutcome, "sent">, string> = {
+  invalid: "Unesi ispravnu e-mail adresu.",
+  unavailable: "Prijava trenutno nije moguća. Pokušaj ponovo kasnije.",
+  failed: "Prijava nije uspela. Pokušaj ponovo kasnije.",
+};
+
 const NewsletterForm = ({ labels }: { labels?: NewsletterFormLabels }) => {
   const t = { ...DEFAULT_LABELS, ...labels };
   const {
@@ -35,13 +46,13 @@ const NewsletterForm = ({ labels }: { labels?: NewsletterFormLabels }) => {
   });
 
   const onSubmit = async (data: NewsletterFormData) => {
-    const result = await subscribeNewsletter(data);
+    const outcome = await subscribeToNewsletter(getBrandConfig().formSite, data);
 
-    if (result.success) {
+    if (outcome === "sent") {
       toast.success(t.success);
       reset();
     } else {
-      toast.error(result.error);
+      toast.error(ERRORS[outcome]);
     }
   };
 
