@@ -3090,6 +3090,153 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/Storefront/SubscribeToNewsletter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Signs the email up for the site's newsletter. A repeat signup succeeds too. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["NewsletterSignupDTO"];
+                    "text/json": components["schemas"]["NewsletterSignupDTO"];
+                    "application/*+json": components["schemas"]["NewsletterSignupDTO"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/SendContactMessage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mails the visitor's message to the site's inbox, with the visitor's email as its Reply-To. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ContactMessageDTO"];
+                    "text/json": components["schemas"]["ContactMessageDTO"];
+                    "application/*+json": components["schemas"]["ContactMessageDTO"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/SendB2bRequest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mails a company's request for B2B access to the site's inbox, with the contact's email as its Reply-To. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["B2bRequestDTO"];
+                    "text/json": components["schemas"]["B2bRequestDTO"];
+                    "application/*+json": components["schemas"]["B2bRequestDTO"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/Storefront/Health": {
         parameters: {
             query?: never;
@@ -5995,6 +6142,22 @@ export interface components {
             /** Format: date-time */
             accessTokenExpiresAt: string;
         };
+        /** @description A company's request for B2B access, the fields of the stridon.rs B2B form, which the backend mails to the site's inbox. */
+        B2bRequestDTO: {
+            firstName?: string | null;
+            lastName?: string | null;
+            /** @description The contact's email: the mail's Reply-To. */
+            email?: string | null;
+            contactPhone?: string | null;
+            companyName?: string | null;
+            companyAddress?: string | null;
+            /** @description The company's PIB, 9 digits. */
+            pib?: string | null;
+            /** @description The company's matični broj, 8 digits. */
+            companyRegistrationNumber?: string | null;
+            /** @description The site's host, one of the market's form sites. */
+            site?: string | null;
+        };
         /**
          * @description The "brand × category" shortcut row of the search dropdown — e.g. "DeWalt › Baterije i
          *     punjači" for the query "dewalt baterije". Travels as a top-level field on
@@ -6013,6 +6176,16 @@ export interface components {
         CategoryBreadcrumbDTO: {
             name: string;
             path: string;
+        };
+        /** @description A visitor's message from a site's contact form, which the backend mails to the site's inbox. */
+        ContactMessageDTO: {
+            /** @description The visitor's name, where the site's form asks for one (prodavnicaalata.rs). The brand sites send none. */
+            name?: string | null;
+            /** @description The visitor's email: the mail's Reply-To. */
+            email?: string | null;
+            message?: string | null;
+            /** @description The site's host, one of the market's form sites. */
+            site?: string | null;
         };
         /**
          * @description Our additions to the lists of the e-mail spell check library. The storefront and the admin's order fields
@@ -6090,6 +6263,12 @@ export interface components {
         LoginDTO: {
             email: string;
             browserId?: string | null;
+        };
+        /** @description A newsletter signup from a site's form. */
+        NewsletterSignupDTO: {
+            email?: string | null;
+            /** @description The site's host, one of the market's form sites: "prodavnicaalata.rs", "dcksrbija.rs", "sgtools.rs" or "stridon.rs". */
+            site?: string | null;
         };
         RefreshTokenRequestDTO: {
             refreshToken?: string | null;
