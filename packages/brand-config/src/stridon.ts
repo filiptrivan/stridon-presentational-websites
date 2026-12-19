@@ -41,10 +41,8 @@ export const config: BrandConfig = {
   contactDescription:
     "Kontaktiraj Stridon tim za veleprodaju, tehničku podršku, servis ili saradnju. Tu smo da pomognemo.",
 
-  emailSender: { name: "Stridon Group", email: "noreply@stridon.rs" },
-  emailRecipient: { name: "Stridon Group", email: "office@stridon.rs" },
-  emailSubject: "Stridon Group - kontakt forma",
-  emailHeading: "Nova poruka sa stridon.rs",
+  formSite: "stridon.rs",
+  hasNewsletter: false,
 
   heroGradient:
     "bg-[radial-gradient(86.02%_172.05%_at_50%_-40%,rgba(229,1,19,0.28)_0%,rgba(255,255,255,0)_80%)]",

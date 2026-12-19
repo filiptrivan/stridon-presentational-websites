@@ -1,14 +1,14 @@
-// Timeout policy for every outbound server-side request these sites make. One home
+// Timeout policy for every outbound request these sites make. One home
 // so the numbers can be compared and re-tuned together; nothing structurally
 // enforces the funnel, so a new `fetch` is only bounded if its author comes here.
 // Kept free of Next and brand-config imports so it stays unit-testable on its own,
 // which is the real reason it is a separate module: api.ts drags in @brand/config
 // and a module-load read of API_URL, and needs env stubs and a mock to test.
 //
-// Covered: the cached catalog reads (budgetMsFor), the autocomplete route handler,
-// and the Brevo calls. Not covered: Next's own refresh of an expired Data Cache
-// entry, which replays the read without our signal (see `signal` in api.ts), and
-// ONE deliberate exclusion, documented at the bottom.
+// Covered: the cached catalog reads (budgetMsFor), the autocomplete route handler
+// and the forms' posts from the browser. Not covered: Next's own refresh of an
+// expired Data Cache entry, which replays the read without our signal (see `signal`
+// in api.ts), and ONE deliberate exclusion, documented at the bottom.
 //
 // Why this exists: apiFetch had no timeout at all, so a stalled backend held the
 // Vercel lambda until Cloudflare gave up at ~100s. That is the shape of every
@@ -72,13 +72,12 @@ export function budgetMsFor(tier: FetchTier): number {
 // so this is ~7x headroom. No build/dev lift — a route handler never prerenders.
 export const AUTOCOMPLETE_BUDGET_MS = 2_000;
 
-// Brevo (contact form send, newsletter upsert). Matches pa-storefront's number for
-// the same two calls. The newsletter upsert is idempotent (`updateEnabled: true`);
-// the contact send is not, so a timeout that fires after Brevo accepted can produce
-// a duplicate email if the visitor resubmits. Accepted: the blast radius is one
-// extra message in the store's own inbox, with no DB row and nothing sent to the
-// customer — which is exactly what makes it different from the warranty POST below.
-export const THIRD_PARTY_BUDGET_MS = 5_000;
+// The newsletter, contact and B2B forms' posts from the browser (site-forms-client.ts).
+// The backend action only commits one outbox row, so a healthy answer takes well
+// under a second. The rest of the budget is for a slow phone network. A timeout after
+// the commit makes a second mail if the visitor sends again. That is one extra mail
+// in the site's own inbox, and we accept it.
+export const SITE_FORM_BUDGET_MS = 10_000;
 
 // Deliberately NOT copied from pa-storefront: its per-tier retry (critical retries
 // once, auxiliary never). It buys riding out a sub-second blip, at the cost of a

@@ -13,10 +13,9 @@ export type ErrorMessages = (
  * Same fields the old stridon.rs /b2b form collected, with its limits.
  *
  * A factory rather than a module constant, because every message in here is
- * shown to the visitor and therefore has to be in their language. The shape is
- * identical either way, so `B2bRequestData` is still one type for both sides of
- * the wire - the form builds it from `useTranslations`, the server action from
- * the locale the form submitted with.
+ * shown to the visitor and therefore has to be in their language. The form
+ * builds it from `useTranslations`. The backend checks the same rules again
+ * (pa-cms `SiteFormIntake.SendB2bRequestAsync`).
  */
 export function createB2bRequestSchema(t: ErrorMessages) {
   return z.object({

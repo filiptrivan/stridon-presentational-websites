@@ -8,6 +8,7 @@ import NewsletterForm, {
   type NewsletterFormLabels,
 } from "./newsletter/newsletter-form";
 import Wrapper from "./wrapper";
+import { cn } from "../lib/utils";
 
 const socialIcons = {
   facebook: Facebook,
@@ -110,6 +111,7 @@ const Footer = ({
     footerLogoClassName,
     footerTagline,
     footerGradientEdge,
+    hasNewsletter,
   } = getBrandConfig();
   const year = process.env.BUILD_YEAR;
 
@@ -126,20 +128,27 @@ const Footer = ({
           ></div>
         </Container>
 
-        {/* Newsletter */}
-        <Container>
-          <div>
-            <h2 className="text-base font-medium">{t.newsletterTitle}</h2>
-            <p className="mt-2 mb-4 text-sm text-muted-foreground">
-              {t.newsletterDescription}
-            </p>
-            <div className="max-w-md">
-              <NewsletterForm labels={newsletterLabels} />
+        {/* Newsletter: a brand with no Brevo list (stridon.rs) has none. */}
+        {hasNewsletter && (
+          <Container>
+            <div>
+              <h2 className="text-base font-medium">{t.newsletterTitle}</h2>
+              <p className="mt-2 mb-4 text-sm text-muted-foreground">
+                {t.newsletterDescription}
+              </p>
+              <div className="max-w-md">
+                <NewsletterForm labels={newsletterLabels} />
+              </div>
             </div>
-          </div>
-        </Container>
+          </Container>
+        )}
 
-        <div className="mt-10 border-t border-border/80 pt-8 grid gap-10 grid-cols-2 md:grid-cols-3 xl:gap-8">
+        <div
+          className={cn(
+            "grid gap-10 grid-cols-2 md:grid-cols-3 xl:gap-8",
+            hasNewsletter && "mt-10 border-t border-border/80 pt-8",
+          )}
+        >
           {/* Brand column */}
           <Container className="col-span-2 md:col-span-1">
             <div className="flex flex-col items-start justify-start">

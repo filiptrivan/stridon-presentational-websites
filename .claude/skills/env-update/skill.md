@@ -10,8 +10,9 @@ description: Use when adding, removing, or renaming environment variables in the
 1. **turbo.json must stay in sync.** Every env var used by any app must be declared in `turbo.json` under `tasks.build.env`. Turborepo uses this list to track build cache invalidation and Vercel will warn about missing entries.
 
 2. **`NEXT_PUBLIC_` prefix** means the variable is inlined into the client bundle at build time and visible to anyone. Only use it for values that are safe to expose publicly (e.g. brand slug, Sentry DSN). Never use it for API keys, secrets, or tokens. **Do NOT add `NEXT_PUBLIC_*` vars to Vercel project settings** - they are public, so they belong in each app's ``.env.production` in each app, not in Vercel's secret store.
+   One exception: `NEXT_PUBLIC_API_URL` has a Vercel **Preview** value, the staging API, so a preview's forms post to staging and never to production (pacms-workspace#4393). Its production value stays in `.env.production`, and a Vercel value wins over the file.
 
-3. **Server-only variables** (no `NEXT_PUBLIC_` prefix) are only available in server components, server actions, route handlers, and `next.config.ts`. Use this for all secrets (`API_URL`, `BREVO_API_KEY`, `PACMS_API_KEY`, `SENTRY_AUTH_TOKEN`). These **must** be set in Vercel project settings.
+3. **Server-only variables** (no `NEXT_PUBLIC_` prefix) are only available in server components, server actions, route handlers, and `next.config.ts`. Use this for all secrets (`API_URL`, `PACMS_API_KEY`, `SENTRY_AUTH_TOKEN`). These **must** be set in Vercel project settings.
 
 ## Checklist when adding a new env var
 
@@ -32,5 +33,5 @@ description: Use when adding, removing, or renaming environment variables in the
 Keep this alphabetically sorted:
 
 ```
-API_URL, BREVO_API_KEY, BREVO_NEWSLETTER_LIST_ID, NEXT_PUBLIC_CARTO_BASEMAPS_KEY, NEXT_PUBLIC_SENTRY_DSN, PACMS_API_KEY, PACMS_SCRIPTS_API_KEY, SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_PROJECT, STOREFRONT_SERVER_SECRET
+API_URL, NEXT_PUBLIC_API_URL, NEXT_PUBLIC_CARTO_BASEMAPS_KEY, NEXT_PUBLIC_SENTRY_DSN, PACMS_API_KEY, PACMS_SCRIPTS_API_KEY, SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_PROJECT, STOREFRONT_SERVER_SECRET
 ```

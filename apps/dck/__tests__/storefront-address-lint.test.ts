@@ -55,6 +55,7 @@ describe("the Storefront address lint rule", () => {
   it.each([
     "packages/shared/src/lib/storefront-client.ts",
     "packages/shared/src/lib/api.ts",
+    "packages/shared/src/lib/site-forms-client.ts",
     "packages/shared/src/types/api.ts",
   ])("allows the shared library file %s", (libraryFile) => {
     const source = readFileSync(resolve(REPO_ROOT, libraryFile), "utf8");

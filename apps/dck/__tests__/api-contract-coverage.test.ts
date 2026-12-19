@@ -20,7 +20,7 @@ import { describe, expect, it } from "vitest";
  */
 
 const REPO_ROOT = resolve(__dirname, "../../..");
-const ENDPOINT_PATTERN = /api\/Storefront\/([A-Za-z]+)/g;
+const ENDPOINT_PATTERN = /api\/Storefront\/([A-Za-z0-9]+)/g;
 
 /**
  * Endpoints called in app code but not yet exercised by an integration test.
@@ -30,15 +30,22 @@ const ENDPOINT_PATTERN = /api\/Storefront\/([A-Za-z]+)/g;
  * is always the better move. It is seeded with the state as of 2026-07-29 so the check can ship
  * without a 13-endpoint red build — not because that state is acceptable.
  *
- * All of these are reads. A read breaking degrades a page; the write path (warranty) is covered
- * because that is where a break loses customer data outright.
+ * All of these but the three form actions are reads. A read breaking degrades a page; the write
+ * path (warranty) is covered because that is where a break loses customer data outright.
+ *
+ * The form actions (SubscribeToNewsletter, SendContactMessage, SendB2bRequest) are writes with no
+ * test record: each live call signs a real address up in Brevo or mails a real inbox. Their shape
+ * is held by the type check, and site-forms-client.test.ts holds what they send.
  */
 const ACKNOWLEDGED_UNCOVERED = new Set([
   "CategoryBySlug",
   "FlatCategories",
   "ProductsAutocompleteByBrand",
+  "SendB2bRequest",
+  "SendContactMessage",
   "SitemapProductsByBrand",
   "SitemapTags",
+  "SubscribeToNewsletter",
   "TagBySlug",
   "TopProductsByBrand",
 ]);

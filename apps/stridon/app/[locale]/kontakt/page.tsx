@@ -2,7 +2,6 @@ import { CONTACT_EMAIL } from "@/constants";
 import { createLocalizedMetadata } from "@/lib/metadata";
 import type { Locale } from "@brand/i18n/config";
 import ContactPage from "@brand/shared/components/contact-page";
-import { sendLocalizedContactEmail } from "@/lib/actions/contact";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
@@ -30,9 +29,6 @@ export default async function Page({ params }: Props) {
   return (
     <ContactPage
       email={CONTACT_EMAIL}
-      // Bound so the shared client form still calls a one-argument action; the
-      // action cannot read the locale itself inside a Server Action.
-      submitContact={sendLocalizedContactEmail.bind(null, locale as Locale)}
       labels={{
         title: t("hero.title"),
         description: t("hero.description"),
@@ -53,6 +49,11 @@ export default async function Page({ params }: Props) {
         messageRequired: t("form.errors.messageRequired"),
         messageMin: t("form.errors.messageMin"),
         messageMax: t("form.errors.messageMax"),
+      }}
+      sendErrors={{
+        invalid: t("form.errors.invalid"),
+        unavailable: t("form.errors.unavailable"),
+        failed: t("form.errors.failed"),
       }}
     />
   );
