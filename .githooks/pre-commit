@@ -3,8 +3,8 @@
 set -e
 
 # No task lists: a todo*.md file or a TODO, FIXME or XXX comment this commit adds; ci-workflows'
-# no-task-lists/no-task-lists.mjs (its header holds the rules), run from the ci-workflows clone beside
-# this tree, else from the one beside this repo's main checkout. A Session sandbox's own clone has the
+# no-task-lists/no-task-lists.mjs (its header holds the rules). The ci-workflows clone beside this
+# tree runs it, else the clone beside this repo's main checkout. A Session sandbox's clone has the
 # same base as these hooks (umbrella spec pacms-workspace#6375). A contributor without either skips it.
 checker="$(dirname "$(git rev-parse --show-toplevel)")/ci-workflows/no-task-lists/no-task-lists.mjs"
 [ -f "$checker" ] || checker="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/../ci-workflows/no-task-lists/no-task-lists.mjs"
