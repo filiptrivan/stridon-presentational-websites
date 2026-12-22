@@ -14,7 +14,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 if [ ! -d node_modules ]; then
-    echo "pre-push: node_modules missing — skipping preflight (CI gates still apply)." >&2
+    echo "pre-push: node_modules missing — skipping preflight (the Merge queue still runs lint and unit)." >&2
     exit 0
 fi
 

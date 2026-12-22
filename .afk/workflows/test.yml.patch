@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/test.yml b/.github/workflows/test.yml
-index cc626ba..dfb09c7 100644
+index cc626ba..7916234 100644
 --- a/.github/workflows/test.yml
 +++ b/.github/workflows/test.yml
 @@ -1,6 +1,8 @@
@@ -11,7 +11,17 @@ index cc626ba..dfb09c7 100644
    push:
      branches: [main]
    pull_request:
-@@ -34,6 +36,8 @@ jobs:
+@@ -27,13 +29,15 @@ jobs:
+   # client import that cannot work, not a leak. A leak still takes an explicit hand-off: a
+   # NEXT_PUBLIC_ rename, or the value passed as a client prop or returned from an action.
+   #
+-  # Why lint is gated here and not only in the pre-push hook: CLAUDE.md → Preflight. Parallel to
+-  # `unit` rather than folded into it, because `pnpm preflight` (turbo) halts on the first failing
+-  # task, and a lint error must not hide the test result.
++  # Why lint is gated in the Merge queue and here, and not only in the pre-push hook: CLAUDE.md →
++  # Preflight. Parallel to `unit` rather than folded into it, because `pnpm preflight` (turbo)
++  # halts on the first failing task, and a lint error must not hide the test result.
+   lint:
      # Required check of ruleset 17743804 ("main — tests + code owners"): renaming it leaves the
      # check "Expected" and blocks every PR.
      name: Lint

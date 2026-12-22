@@ -1,4 +1,5 @@
 {
+  "installs": "pnpm install --frozen-lockfile --prefer-offline",
   "checks": [
     {
       "name": "lint",
@@ -30,7 +31,7 @@
       "commands": {
         "commit": "pnpm test:integration"
       },
-      "queueException": "it calls the live backend with its secrets, and the Check runner's run phase holds no secret and no network; test.yml runs it after the push to main and nightly"
+      "queueException": "it calls the live backend with its secrets. The Check runner's run phase holds no secret and no network. test.yml runs it after the push to main and nightly"
     }
   ]
 }
