@@ -1,0 +1,37 @@
+{
+  "installs": "pnpm install --frozen-lockfile --prefer-offline",
+  "checks": [
+    {
+      "name": "lint",
+      "fast": false,
+      "commands": {
+        "push": "node \"$CI_WORKFLOWS/failing-items/run.mjs\" --turbo -- pnpm lint --continue ${CORE_SLOTS_WORKERS:+--concurrency=$CORE_SLOTS_WORKERS}"
+      },
+      "ciWorkflows": true
+    },
+    {
+      "name": "unit",
+      "fast": false,
+      "commands": {
+        "push": "node \"$CI_WORKFLOWS/failing-items/run.mjs\" --turbo -- pnpm test --continue ${CORE_SLOTS_WORKERS:+--concurrency=$CORE_SLOTS_WORKERS}"
+      },
+      "ciWorkflows": true
+    },
+    {
+      "name": "workflow policy",
+      "fast": false,
+      "commands": {
+        "push": "node \"$CI_WORKFLOWS/workflow-policy/pins.mjs\" --root ."
+      },
+      "ciWorkflows": true
+    },
+    {
+      "name": "integration tests",
+      "fast": false,
+      "commands": {
+        "commit": "pnpm test:integration"
+      },
+      "queueException": "it calls the live backend with its secrets. The Check runner's run phase holds no secret and no network. test.yml runs it after the push to main and nightly"
+    }
+  ]
+}
