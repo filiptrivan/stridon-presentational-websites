@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // The dealer-change check (.github/workflows/dealer-change.yml): checks a PR with
-// checkDealerChange(). It runs from the base commit and reads the PR's dealer files as text with
+// checkDealerChange(), then each new address or pin on its street with OpenStreetMap
+// (checkEntryPin). It runs from the base commit and reads the PR's dealer files as text with
 // `git show`, so nothing from the PR is executed.
 //
 //   classify-pr.mjs --base <sha> --head <sha>     exit 0 pass, 1 fail
 import fs from "node:fs";
 import { readOptions, print, fail, run, SITES, SERVICE_FILES } from "./lib/common.mjs";
 import { checkDealerChange, parseDealers, serviceIds } from "./lib/dealers-io.mjs";
+import { checkEntryPin } from "./lib/osm.mjs";
 
 const { base, head } = readOptions(process.argv.slice(2), ["base", "head"]);
 // Full commit ids from the pull_request event, so a value can never act as a git option.
@@ -28,12 +30,21 @@ const reserved = Object.fromEntries(Object.entries(SERVICE_FILES).map(([site, fi
 let gate;
 try {
   gate = checkDealerChange(lists(mergeBase), lists(head), changed, reserved);
+  // One entry at a time, within Nominatim's usage policy (osm.mjs keeps one request a second).
+  const off = [];
+  for (const entry of gate.ok ? gate.pins : []) {
+    const pin = await checkEntryPin(entry);
+    if (!pin.ok) off.push(...pin.reasons.map((r) => `${entry.id}: ${r}`));
+    else gate.reasons.push(`${entry.id}: ${pin.how}`);
+  }
+  if (off.length) gate = { kind: "invalid", ok: false, errors: off };
 } catch (err) {
-  gate = { kind: "invalid", ok: false, errors: [`provera nije mogla da pročita izmenu: ${err.message}`] };
+  // A network error included: a re-run of the job tries again.
+  gate = { kind: "invalid", ok: false, errors: [`provera nije uspela: ${err.message}`] };
 }
-print(gate);
+print({ ...gate, pins: gate.pins?.map((d) => d.id) });
 
 const lines = gate.reasons ?? gate.errors ?? [];
-const title = { none: "Nije izmena dilera", dealers: "Izmena dilera prolazi proveru", mixed: "Izmena dilera uz druge fajlove", invalid: "Spisak dilera ne prolazi proveru" }[gate.kind];
+const title = { none: "Nije izmena dilera", content: "Izmena dilera prolazi proveru", mixed: "Izmena dilera uz druge fajlove", invalid: "Spisak dilera ne prolazi proveru" }[gate.kind];
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### dealer-change: ${title}\n\n${lines.map((l) => `- ${l}`).join("\n")}\n`);
 process.exit(gate.ok ? 0 : 1);

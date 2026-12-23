@@ -198,3 +198,15 @@ export async function geocodeOffice(input) {
   const p = points[0];
   return { lat: p.lat, lng: p.lng, how: `OSM adresna tačka ${p.osm} („${p.road} ${p.houseNumber}, ${p.settlement}“)` };
 }
+
+// The address input of an entry in a dealers.ts file: `add` and `move` write the address as
+// "<street> <number>", and a number starts with a digit or is "bb".
+export function addressInputOf(entry) {
+  const m = String(entry.address ?? "").trim().match(/^(.*\S)\s+(\d\S*|bb)$/i);
+  const [street, numberRaw] = m ? [m[1], m[2]] : [String(entry.address ?? "").trim(), ""];
+  return { street, numberRaw, hn: normalizeHouseNumber(numberRaw), place: entry.city ?? "", municipality: "" };
+}
+
+// The dealer-change check's street test for one entry from the file: is its pin on its street, in
+// its city? Returns the same result as checkPin.
+export const checkEntryPin = (entry) => checkPin(entry.coordinates, addressInputOf(entry));

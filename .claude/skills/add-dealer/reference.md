@@ -1,6 +1,6 @@
 # add-dealer: decisions and background
 
-A dealer row is content (umbrella ADR 0376). The requester's yes to the skill's plan is the review. The `dealer-change` check, `checkDealerChange()` in `scripts/lib/dealers-io.mjs`, checks what a person cannot check by eye, and the Merge queue lands a PR that changes only the dealer lists once its checks pass. This file does not repeat the check's rules.
+A dealer row is content (umbrella ADR 0376). The requester's yes to the skill's plan is the review. The `dealer-change` check checks what a person cannot check by eye: `checkDealerChange()` in `scripts/lib/dealers-io.mjs`. The Merge queue lands a PR that changes only the dealer lists once its checks pass. This file does not repeat the check's rules.
 
 ## Decisions (Filip, PR #20)
 
@@ -11,8 +11,8 @@ A dealer row is content (umbrella ADR 0376). The requester's yes to the skill's 
    - Physical shop: the requester (sales, Aleksa) sends the shop's Google Maps link. OpenStreetMap only checks that the point is on the stated street and in the stated settlement. If it is not, Claude asks the requester which is right, because the pin and the printed address must describe the same place.
    - Online dealer: the pin is the registered office, from OpenStreetMap.
 3. **No Google scraping**, no browser. A short `maps.app.goo.gl` link is resolved by reading the HTTP redirect only (the `Location` header), never the page.
-4. **A dealer change goes live with no review from Filip.** Umbrella ADR 0376 (2026-12-16) replaced the first gate, where only one kind of change merged by itself: now the requester's yes to the plan is the review, and every valid change passes.
-5. **How it lands:** the `dealer-change` check (`.github/workflows/dealer-change.yml`, which runs `scripts/classify-pr.mjs`), Lint and Unit tests run on the PR. The Merge queue lands an open PR from a branch of the repo that changes only the two `dealers.ts` files, once those checks are green on its head.
+4. **A dealer change goes live with no review from Filip.** In the first gate, only one kind of change merged by itself. Umbrella ADR 0376 (2026-12-16) replaced it. Now the requester's yes to the plan is the review, and every valid change passes.
+5. **How it lands:** three checks run on the PR: `dealer-change` (`.github/workflows/dealer-change.yml`, which runs `scripts/classify-pr.mjs`), Lint and Unit tests. The Merge queue takes an open PR from a branch of the repo that changes only the two `dealers.ts` files. It lands the PR once those checks are green on its head.
 6. **The requester has write access.** The skill pushes a `dealers/<id>` branch to the repo and opens the PR; `ADD_DEALER_DRY_RUN` is for trying the skill out.
 7. **No preview before deploy.** The sites are not a critical system: the requester checks the pin on the live page and, if it is off, runs `move` with a better link.
 
@@ -48,11 +48,13 @@ The skill's `allowed-tools` cover only the turn that starts it; after that the a
 - `dealer-change` has no paths filter, so it runs on every PR and passes at once when no dealer file changed.
 - A CODEOWNERS line with a path and nobody after it means GitHub asks nobody to review that path; the last match wins; exact paths, since a bare `dealers.ts` would also match `packages/shared/src/types/dealers.ts`.
 - Short Google links: every `maps.app.goo.gl` link tested answered 302 without a browser, but only those shared from a computer carried the place's `!3d!4d`; links shared from the phone app carry only a place id. `@lat,lng` is the map centre, not the place. `goo.gl/maps/...` links made by Google apps keep working; `share.google/...` answers with an HTML page. Reading one redirect from a link a person shared is not page scraping.
-- Limits of the check: it stops mistakes, not a malicious collaborator. The queue lands only a PR that changes the two dealer lists, and the check refuses any change outside their DEALERS arrays, so no PR code reaches the build that way.
+- Limits of the check: it stops mistakes, not a malicious collaborator. The queue lands only a PR that changes the two dealer lists. The check refuses any change outside their DEALERS arrays, so no PR code reaches the build that way.
 
 ## The dealer-change check
 
-The skill (so a write that would fail is restored at once) and the check (`scripts/classify-pr.mjs`) call the same `checkDealerChange()`. The check takes the script from the base commit and reads the PR's dealer files with `git show`, so no PR code runs. The files are parsed as text: one `key: "string",` per line, the one-line `coordinates`, `// comments`, `...SPREAD,`; any other shape is an error. The text outside the DEALERS array and its `...SPREAD,` lines must stay as they were, so a dealer PR carries no code. The pin on its street is not checked here: OpenStreetMap is the skill's check before it writes, and a CI run would call Nominatim for every PR.
+The skill and the check (`scripts/classify-pr.mjs`) call the same `checkDealerChange()`. The skill restores the files at once when its write would fail the check. The check takes the script from the base commit and reads the PR's dealer files with `git show`, so no PR code runs. The files are parsed as text: one `key: "string",` per line, the one-line `coordinates`, `// comments`, `...SPREAD,`; any other shape is an error. The text outside the DEALERS array, its line endings and its `...SPREAD,` lines must stay as they were, so a dealer PR carries no code.
+
+Then the check sends each entry with a new address, city or pin to the pin check below (`checkEntryPin` in `scripts/lib/osm.mjs`). It reads the street and number back from `address`, one entry at a time. A PR that changes only a phone or a name makes no Nominatim request. An OpenStreetMap error fails the check: a re-run of the job tries again.
 
 ## The pin check (`scripts/lib/osm.mjs`)
 

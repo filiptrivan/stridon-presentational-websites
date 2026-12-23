@@ -24,8 +24,8 @@ import {
   removeEntry,
   checkEntry,
   checkDealerChange,
+  dataOf,
   serviceIds,
-  FIELD_ORDER,
 } from "./lib/dealers-io.mjs";
 import { distanceM, mapLinks, pinFromLink } from "./lib/geo.mjs";
 import { checkPin, geocodeOffice } from "./lib/osm.mjs";
@@ -153,11 +153,11 @@ function refuseOnMain() {
   if (branch === "main") fail("Na grani main si. Prvo napravi granu dealers/<id> (korak „Grana“ u SKILL.md).");
 }
 
-const fingerprint = (list) => list.map((d) => JSON.stringify([...FIELD_ORDER, "coordinates"].map((k) => d[k] ?? null))).join("\n");
+const fingerprint = (list) => list.map(dataOf).join("\n");
 
 // Writes every site with `edit`, parses the written files again, compares them with `planned`
-// and checks the change by the same rule as the dealer-change check. A write that differs from
-// the plan or that the check would fail is restored.
+// and checks the change by the same rule as the dealer-change check. The script restores the
+// files when the write differs from the plan or when the check would fail.
 function writeVerified(sites, edit, planned) {
   const before = parseAll();
   const restore = () => sites.forEach((site) => fs.writeFileSync(path.join(REPO_ROOT, SITES[site]), before[site].text));

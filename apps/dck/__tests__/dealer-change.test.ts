@@ -11,13 +11,15 @@ import {
   entriesOf,
   parseDealers,
 } from "../../../.claude/skills/add-dealer/scripts/lib/dealers-io.mjs";
+import { addressInputOf } from "../../../.claude/skills/add-dealer/scripts/lib/osm.mjs";
 
 /**
  * `checkDealerChange` is the dealer-change check (.github/workflows/dealer-change.yml). A dealer
  * row is content (umbrella ADR 0376): any valid change to the two lists passes, and the Merge
- * queue lands the PR. It fails a list a person cannot check by eye: one that does not parse, has
- * code outside the array, repeats an id, takes a service centre's id, has a pin outside Serbia, or
- * shows a shared dealer differently on the two sites.
+ * queue lands the PR. It fails a list that a person cannot check by eye. Such a list does not
+ * parse, has code outside the array, repeats an id, or takes a service centre's id. Or it has a
+ * pin outside Serbia, or it shows a shared dealer differently on the two sites. The street test
+ * of each pin needs OpenStreetMap, so this file tests only which entries go to it (`pins`).
  *
  * The lists below are written out by hand rather than with the skill's writer, so a change to the
  * writer cannot make its own output look valid.
@@ -34,7 +36,13 @@ interface Entry {
   lat?: number;
 }
 
-const block = ({ id, category = "dealer", address = "Glavna 1", phone, lat = 44.8 }: Entry) =>
+const block = ({
+  id,
+  category = "dealer",
+  address = "Glavna 1",
+  phone,
+  lat = 44.8,
+}: Entry) =>
   [
     "  {",
     `    id: "${id}",`,
@@ -67,7 +75,8 @@ const fileText = (entries: Entry[], spread?: string, after = "") =>
 // dck spreads its service centres at the end of the list; sg-tools has none.
 const dck = (entries: Entry[], after?: string) =>
   parseDealers(fileText(entries, "SERVICE_DEALERS", after));
-const sg = (entries: Entry[], after?: string) => parseDealers(fileText(entries, undefined, after));
+const sg = (entries: Entry[], after?: string) =>
+  parseDealers(fileText(entries, undefined, after));
 const both = (entries: Entry[], after?: string) => ({
   dck: dck(entries, after),
   "sg-tools": sg(entries, after),
@@ -87,37 +96,42 @@ describe("checkDealerChange", () => {
       name: "an add on one site",
       head: { dck: dck([...BASE, NEW]) },
       files: [DCK],
-      kind: "dealers",
+      kind: "content",
     },
     {
       name: "two dealers added at once on both sites",
       head: both([...BASE, NEW, NEW_ONLINE]),
       files: [DCK, SG],
-      kind: "dealers",
+      kind: "content",
     },
     {
       name: "a move on both sites",
       head: both(moved("shop-5", { address: "Nova 9", lat: 44.9 })),
       files: [DCK, SG],
-      kind: "dealers",
+      kind: "content",
     },
     {
       name: "a move of one of the first 6",
       head: both(moved("shop-1", { address: "Nova 9" })),
       files: [DCK, SG],
-      kind: "dealers",
+      kind: "content",
     },
     {
       name: "a delete from both sites",
       head: both(BASE.slice(0, -1)),
       files: [DCK, SG],
-      kind: "dealers",
+      kind: "content",
     },
     {
       name: "a delete, a move and an add at once",
-      head: both([...moved("shop-5", { address: "Nova 9" }).filter((e) => e.id !== "shop-4"), NEW]),
+      head: both([
+        ...moved("shop-5", { address: "Nova 9" }).filter(
+          (e) => e.id !== "shop-4",
+        ),
+        NEW,
+      ]),
       files: [DCK, SG],
-      kind: "dealers",
+      kind: "content",
     },
     {
       name: "any other file changed",
@@ -134,6 +148,22 @@ describe("checkDealerChange", () => {
     {
       name: "an add plus code outside the list",
       head: { dck: dck([...BASE, NEW], CODE) },
+      files: [DCK],
+      kind: "invalid",
+    },
+    {
+      name: "a spread line taken out",
+      head: { dck: parseDealers(fileText([...BASE, NEW])) },
+      files: [DCK],
+      kind: "invalid",
+    },
+    {
+      name: "line endings changed",
+      head: {
+        dck: parseDealers(
+          fileText(BASE, "SERVICE_DEALERS").replace(/\n/g, "\r\n"),
+        ),
+      },
       files: [DCK],
       kind: "invalid",
     },
@@ -178,9 +208,63 @@ describe("checkDealerChange", () => {
       kind: "invalid",
     },
   ])("$name: $kind", ({ head, files, reserved, kind }) => {
-    const result = checkDealerChange(base, { ...base, ...head }, files, reserved);
-    expect(result.kind, JSON.stringify(result.reasons ?? result.errors)).toBe(kind);
-    expect(result.ok).toBe(kind === "dealers" || kind === "none");
+    const result = checkDealerChange(
+      base,
+      { ...base, ...head },
+      files,
+      reserved,
+    );
+    expect(result.kind, JSON.stringify(result.reasons ?? result.errors)).toBe(
+      kind,
+    );
+    expect(result.ok).toBe(kind === "content" || kind === "none");
+  });
+});
+
+describe("checkDealerChange pins", () => {
+  const pinsOf = (head: Partial<typeof base>, files: string[]) =>
+    checkDealerChange(base, { ...base, ...head }, files).pins?.map(
+      (d: { id: string }) => d.id,
+    );
+
+  it("sends each new or moved shop to the street test once, even when it is on both sites", () => {
+    expect(
+      pinsOf(both([...moved("shop-5", { address: "Nova 9" }), NEW]), [DCK, SG]),
+    ).toEqual(["new-shop", "shop-5"]);
+  });
+
+  it("sends no shop whose address and pin stay, and no deleted shop", () => {
+    expect(
+      pinsOf(both(moved("shop-5", { phone: "011/999-9999" })), [DCK, SG]),
+    ).toEqual([]);
+    expect(pinsOf(both(BASE.slice(0, -1)), [DCK, SG])).toEqual([]);
+  });
+});
+
+describe("addressInputOf", () => {
+  it.each([
+    {
+      address: "Mitra Trifunovića-Uče 27",
+      street: "Mitra Trifunovića-Uče",
+      numberRaw: "27",
+    },
+    {
+      address: "Bulevar oslobođenja 30a",
+      street: "Bulevar oslobođenja",
+      numberRaw: "30a",
+    },
+    {
+      address: "Put za Novi Sad bb",
+      street: "Put za Novi Sad",
+      numberRaw: "bb",
+    },
+    { address: "Glavna", street: "Glavna", numberRaw: "" },
+  ])("$address", ({ address, street, numberRaw }) => {
+    expect(addressInputOf({ address, city: "Beograd" })).toMatchObject({
+      street,
+      numberRaw,
+      place: "Beograd",
+    });
   });
 });
 
@@ -191,7 +275,9 @@ describe("checkDealerChange", () => {
 describe("dealer lists", () => {
   const REPO_ROOT = resolve(__dirname, "../../..");
   const withoutComments = (entry: Record<string, unknown>) =>
-    Object.fromEntries(Object.entries(entry).filter(([key]) => key !== "comments"));
+    Object.fromEntries(
+      Object.entries(entry).filter(([key]) => key !== "comments"),
+    );
 
   it.each([
     { site: "dck", file: DCK, imported: DCK_DEALERS },

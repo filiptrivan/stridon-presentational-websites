@@ -12,12 +12,12 @@ index f17ccc0..c95e1fe 100644
 -# @filiptrivan approves its latest commit and re-runs this job (a re-run keeps the same commit
 -# and reads the reviews again), or merges with the ruleset bypass. A PR that also changes other
 -# files passes here and waits for his review through CODEOWNERS.
-+# The check a dealer PR needs (umbrella ADR 0376): a dealer row is content. The Merge queue lands
-+# an open PR that changes only the two dealer lists once this check, Lint and Unit tests are green
-+# on its head. What passes is checkDealerChange() in
-+# .claude/skills/add-dealer/scripts/lib/dealers-io.mjs: an add, a move, a delete and several at
-+# once pass alike, when the lists are valid. A PR that does not touch the two dealer lists passes
-+# at once; one that changes them and other files fails.
++# The check a dealer PR needs (umbrella ADR 0376): a dealer row is content. The Merge queue takes
++# an open PR that changes only the two dealer lists. It lands the PR once this check, Lint and
++# Unit tests are green on its head. What passes is checkDealerChange() in
++# .claude/skills/add-dealer/scripts/lib/dealers-io.mjs, then the OpenStreetMap pin check:
++# an add, a move, a delete and several at once pass alike, when the lists are valid. A PR that
++# does not touch the two dealer lists passes at once. One that changes them and other files fails.
  #
 -# No paths filter on purpose: a required check whose workflow is filtered out stays "Expected"
 -# and blocks the merge. GitHub runs no workflow on a PR with a merge conflict, so two dealer PRs

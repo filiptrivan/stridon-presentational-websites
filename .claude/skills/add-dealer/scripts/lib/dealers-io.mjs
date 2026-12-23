@@ -173,36 +173,41 @@ function checkSites(bySite) {
 export const serviceIds = (text) => [...String(text ?? "").matchAll(/^\s*id:\s*"([^"]+)",\s*$/gm)].map((m) => m[1]);
 
 // The file around the DEALERS array: the imports and code before `[`, and everything after `];`.
-// The parser reads only the array, so this text must stay as it was: a dealers.ts file runs at build.
-function frame(text) {
-  const lines = text.split(/\r?\n/);
+// The parser reads only the array, so this text must stay byte for byte as it was: a dealers.ts
+// file runs at build.
+function frame(parsed) {
+  const lines = parsed.text.split(parsed.eol);
   const { start, end } = arrayBounds(lines);
-  return { before: lines.slice(0, start + 1).join("\n"), after: lines.slice(end).join("\n") };
+  return { before: lines.slice(0, start + 1).join(parsed.eol), after: lines.slice(end).join(parsed.eol) };
 }
 
-const DATA_KEYS = [...FIELD_ORDER, "coordinates"];
-const sameData = (a, b) => DATA_KEYS.every((k) => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
+// What a dealer shows on the map, one string per entry: its fields and its pin, without comments.
+export const dataOf = (d) => JSON.stringify([...FIELD_ORDER, "coordinates"].map((k) => d[k] ?? null));
+const PLACE_KEYS = ["address", "city", "coordinates"];
+const placeOf = (d) => JSON.stringify(PLACE_KEYS.map((k) => d[k] ?? null));
 const spreadsOf = (parsed) => parsed.items.filter((d) => d.spread).map((d) => d.spread).join(",");
 
 /**
  * The dealer-change check (umbrella ADR 0376): what a person cannot check by eye. A dealer row is
- * content, so an add, a move, a delete or several at once all pass when:
+ * content. An add, a move, a delete or several at once all pass when:
  * - the PR changes only the two dealer lists;
- * - each list parses, and outside its DEALERS array the file is byte for byte the same (no code);
+ * - each list parses, and outside its DEALERS array the file stays byte for byte the same;
  * - no id repeats, and no dealer takes a dck service centre's id;
  * - each pin is in Serbia, and each added or changed entry passes `checkEntry` with `strict`;
  * - a dealer listed on both sites is the same on both (only the logo may differ).
- * The pin on its street is checked by the skill before it writes (`checkPin` in osm.mjs).
+ * It needs no network. `pins` lists each entry with an address whose address, city or pin is new.
+ * The caller checks each of them on its street with OpenStreetMap (`checkEntryPin` in osm.mjs).
  *
  * `base` and `head` map site -> parseDealers() result (or null for a missing file);
  * `changedFiles` are all files the PR changes, repo-relative with forward slashes;
  * `reservedIds` maps site -> ids already used outside the list (dck service centres).
- * Returns { kind, ok, reasons | errors }. kind: none (no dealer list changes) | dealers | mixed
- * (other files too) | invalid. Only `none` and `dealers` pass.
+ * Returns { kind, ok, reasons, pins } or { kind, ok, errors }. kind: none (no dealer list
+ * changes) | content (only the dealer lists change) | mixed (other files too) | invalid. Only
+ * `none` and `content` pass.
  */
 export function checkDealerChange(base, head, changedFiles, reservedIds = {}) {
   const touched = Object.keys(SITES).filter((s) => changedFiles.includes(SITES[s]));
-  if (!touched.length) return { kind: "none", ok: true, reasons: ["PR ne menja spisak dilera."] };
+  if (!touched.length) return { kind: "none", ok: true, reasons: ["PR ne menja spisak dilera."], pins: [] };
   const others = changedFiles.filter((f) => !Object.values(SITES).includes(f));
   if (others.length) {
     return { kind: "mixed", ok: false, errors: [`PR sa dilerima menja samo dva spiska dilera, a menja i: ${others.join(", ")}`] };
@@ -217,24 +222,28 @@ export function checkDealerChange(base, head, changedFiles, reservedIds = {}) {
   if (errors.length) return { kind: "invalid", ok: false, errors };
 
   const reasons = [];
+  const pins = new Map();
   for (const site of touched) {
     const [was, is] = [base[site], head[site]];
     if (!was) {
       errors.push(`${site}: fajl dilera je nov`);
       continue;
     }
-    const [a, b] = [frame(was.text), frame(is.text)];
-    if (a.before !== b.before || a.after !== b.after) errors.push(`${site}: menja se kod van niza DEALERS`);
+    const [a, b] = [frame(was), frame(is)];
+    if (a.before !== b.before || a.after !== b.after || was.eol !== is.eol) errors.push(`${site}: menja se kod ili kraj reda van niza DEALERS`);
     if (spreadsOf(was) !== spreadsOf(is)) errors.push(`${site}: menja se red „...“ u nizu DEALERS`);
 
     const before = new Map(entriesOf(was).map((d) => [d.id, d]));
     const after = entriesOf(is);
     const added = after.filter((d) => !before.has(d.id));
-    const moved = after.filter((d) => before.has(d.id) && !sameData(before.get(d.id), d));
+    const changed = after.filter((d) => before.has(d.id) && dataOf(before.get(d.id)) !== dataOf(d));
     const removed = [...before.keys()].filter((id) => !after.some((d) => d.id === id));
-    for (const d of [...added, ...moved]) errors.push(...checkEntry(d, { strict: true }).errors.map((e) => `${site}: ${e}`));
+    for (const d of [...added, ...changed]) errors.push(...checkEntry(d, { strict: true }).errors.map((e) => `${site}: ${e}`));
+    for (const d of [...added, ...changed.filter((d) => placeOf(before.get(d.id)) !== placeOf(d))]) {
+      if (d.address) pins.set(`${d.id} ${placeOf(d)}`, d);
+    }
     const list = (verb, ids) => (ids.length ? [`${site}: ${verb} ${ids.join(", ")}`] : []);
-    reasons.push(...list("dodat", added.map((d) => d.id)), ...list("izmenjen", moved.map((d) => d.id)), ...list("uklonjen", removed));
+    reasons.push(...list("dodat", added.map((d) => d.id)), ...list("izmenjen", changed.map((d) => d.id)), ...list("uklonjen", removed));
   }
 
   const whole = checkSites(Object.fromEntries(Object.keys(SITES).map((s) => [s, entriesOf(head[s])])));
@@ -243,5 +252,10 @@ export function checkDealerChange(base, head, changedFiles, reservedIds = {}) {
   );
   errors.push(...whole, ...taken);
   if (errors.length) return { kind: "invalid", ok: false, errors: [...new Set(errors)] };
-  return { kind: "dealers", ok: true, reasons: reasons.length ? reasons : ["Spisak dilera se menja samo u redosledu ili komentarima."] };
+  return {
+    kind: "content",
+    ok: true,
+    reasons: reasons.length ? reasons : ["Spisak dilera se menja samo u redosledu ili komentarima."],
+    pins: [...pins.values()],
+  };
 }
