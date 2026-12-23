@@ -33,8 +33,9 @@ jobs:
   # Preflight. Parallel to `unit` rather than folded into it, because `pnpm preflight` (turbo)
   # halts on the first failing task, and a lint error must not hide the test result.
   lint:
-    # Required check of ruleset 17743804 ("main — tests + code owners"): renaming it leaves the
-    # check "Expected" and blocks every PR.
+    # The Merge queue reads this check by name before it lands a dealer PR (umbrella ADR 0376,
+    # `checks` of stridon's row in the umbrella's scripts/deploy-watch/batch-repos.mjs): a rename
+    # here is a rename there too.
     name: Lint
     # Not on a push to main: the Merge queue ran it on the merged tree (pacms-workspace#5469).
     if: github.event_name != 'push'
@@ -52,7 +53,7 @@ jobs:
       - run: pnpm lint
 
   unit:
-    # Required check of ruleset 17743804, like `Lint`.
+    # The Merge queue reads this check by name, like `Lint`.
     name: Unit tests
     # Not on a push to main, as `Lint`.
     if: github.event_name != 'push'

@@ -1,16 +1,15 @@
 name: Dealer change
 
-# Required check on main (ruleset). It gives every PR a verdict, so the check never sits waiting:
-# a PR that does not touch the two dealer lists passes at once. Which dealer change is "expected"
-# is classifyChange() in .claude/skills/add-dealer/scripts/lib/dealers-io.mjs: an expected one
-# passes and auto-merge takes it. Any other PR that changes only the dealer lists fails until
-# @filiptrivan approves its latest commit and re-runs this job (a re-run keeps the same commit
-# and reads the reviews again), or merges with the ruleset bypass. A PR that also changes other
-# files passes here and waits for his review through CODEOWNERS.
+# The check a dealer PR needs (umbrella ADR 0376): a dealer row is content. The Merge queue takes
+# an open PR that changes only the two dealer lists. It lands the PR once this check, Lint and
+# Unit tests are green on its head. What passes is checkDealerChange() in
+# .claude/skills/add-dealer/scripts/lib/dealers-io.mjs, then the OpenStreetMap pin check:
+# an add, a move, a delete and several at once pass alike, when the lists are valid. A PR that
+# does not touch the two dealer lists passes at once. One that changes them and other files fails.
 #
-# No paths filter on purpose: a required check whose workflow is filtered out stays "Expected"
-# and blocks the merge. GitHub runs no workflow on a PR with a merge conflict, so two dealer PRs
-# that both append at the end of the list wait for each other (the skill warns about it).
+# No paths filter on purpose: every PR gets a verdict. GitHub runs no workflow on a PR with a
+# merge conflict, so two dealer PRs that both append at the end of the list wait for each other
+# (the skill warns about it).
 #
 # Nothing from the PR is executed: the script is checked out from the base commit and reads the
 # PR's dealer files as text with `git show`.
@@ -21,7 +20,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: dealer-change-${{ github.event.pull_request.number }}
@@ -41,29 +39,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - name: Classify the dealer change
+      - name: Check the dealer change
         env:
-          GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          OWNER: ${{ github.repository_owner }}
           SCRIPT: .claude/skills/add-dealer/scripts/classify-pr.mjs
-        # Actions runs this as `bash -e`: every command whose exit code is read must be guarded.
         run: |
-          set -uo pipefail
+          set -euo pipefail
           git fetch --no-tags --quiet origin "+refs/pull/$PR/head:refs/remotes/pr/head"
-
-          # Exit 0 pass, 1 invalid, 2 needs the owner.
-          node "$SCRIPT" --base "$BASE_SHA" --head "$HEAD_SHA" && code=0 || code=$?
-          if [ "$code" -ne 2 ]; then exit "$code"; fi
-
-          # Not an expected change: it passes only with the owner's approval of this exact commit.
-          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews?per_page=100" --jq \
-            "[.[] | select(.user.login == \"$OWNER\" and .commit_id == \"$HEAD_SHA\" and (.state == \"APPROVED\" or .state == \"CHANGES_REQUESTED\" or .state == \"DISMISSED\"))] | last | .state // \"\"")
-          if [ "$state" = "APPROVED" ]; then
-            echo "Approved by @$OWNER." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          echo "::error::This dealer change is not an expected one; it needs @$OWNER's approval."
-          exit 1
+          node "$SCRIPT" --base "$BASE_SHA" --head "$HEAD_SHA"
