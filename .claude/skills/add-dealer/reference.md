@@ -1,6 +1,6 @@
 # add-dealer: decisions and background
 
-What counts as an "expected" change, one that merges with no review, is `classifyChange()` in `scripts/lib/dealers-io.mjs`; this file does not repeat it.
+A dealer row is content (umbrella ADR 0376). The requester's yes to the skill's plan is the review. The `dealer-change` check, `checkDealerChange()` in `scripts/lib/dealers-io.mjs`, checks what a person cannot check by eye, and the Merge queue lands a PR that changes only the dealer lists once its checks pass. This file does not repeat the check's rules.
 
 ## Decisions (Filip, PR #20)
 
@@ -11,49 +11,48 @@ What counts as an "expected" change, one that merges with no review, is `classif
    - Physical shop: the requester (sales, Aleksa) sends the shop's Google Maps link. OpenStreetMap only checks that the point is on the stated street and in the stated settlement. If it is not, Claude asks the requester which is right, because the pin and the printed address must describe the same place.
    - Online dealer: the pin is the registered office, from OpenStreetMap.
 3. **No Google scraping**, no browser. A short `maps.app.goo.gl` link is resolved by reading the HTTP redirect only (the `Location` header), never the page.
-4. **An expected change goes live with no review from Filip**; every other change waits for him.
-5. **How GitHub enforces it:** the required `dealer-change` check (`.github/workflows/dealer-change.yml`, which runs `scripts/classify-pr.mjs`), `CODEOWNERS` (`* @filiptrivan`, the two `dealers.ts` files without an owner) and auto-merge.
-6. **The requester has write access.** The skill pushes a `dealers/<id>` branch to the repo and turns on auto-merge; `ADD_DEALER_DRY_RUN` is for trying the skill out.
+4. **A dealer change goes live with no review from Filip.** Umbrella ADR 0376 (2026-12-16) replaced the first gate, where only one kind of change merged by itself: now the requester's yes to the plan is the review, and every valid change passes.
+5. **How it lands:** the `dealer-change` check (`.github/workflows/dealer-change.yml`, which runs `scripts/classify-pr.mjs`), Lint and Unit tests run on the PR. The Merge queue lands an open PR from a branch of the repo that changes only the two `dealers.ts` files, once those checks are green on its head.
+6. **The requester has write access.** The skill pushes a `dealers/<id>` branch to the repo and opens the PR; `ADD_DEALER_DRY_RUN` is for trying the skill out.
 7. **No preview before deploy.** The sites are not a critical system: the requester checks the pin on the live page and, if it is off, runs `move` with a better link.
 
 2026-10-03:
 
-8. **A dealer on only one site counts as expected.** The skill always asks which site; a dealer listed on both sites moves on both.
+8. **A dealer may be on only one site.** The skill always asks which site; a dealer listed on both sites moves on both.
 9. **Coordinates when a phone link has none:** the requester may send them. They reach `dealers.ts` only through the script; Claude never types, rounds or fixes them.
 10. **One placement rule for every new dealer, online or a shop: the end of the list**, before the service centres. The six dealers on product pages never change through the skill; putting a shop into the six, with a logo, stays Filip's manual edit.
-11. **Permission prompts:** narrow allow rules in `.claude/settings.json` for exactly the commands the skill runs: committing the two `dealers.ts` files, pushing a `dealers/…` branch, `gh pr create` and `gh pr merge --auto`. Nothing broader, because that file applies to every session in this repo. The skill also creates the branch with `git switch -c dealers/<id> origin/main`, so that command got the same kind of rule (added by Luka, not on Filip's list). The rules are a convenience, not a gate: the gate is the dealer-change check, CODEOWNERS and the ruleset.
+11. **Permission prompts:** narrow allow rules in `.claude/settings.json` for exactly the commands the skill runs: committing the two `dealers.ts` files, pushing a `dealers/…` branch, `gh pr create` and `gh pr checks --watch`. Nothing broader, because that file applies to every session in this repo. The skill also creates the branch with `git switch -c dealers/<id> origin/main`, so that command got the same kind of rule (added by Luka, not on Filip's list). The rules are a convenience, not a gate: the gate is the requester's yes and the dealer-change check.
 
 2026-10-05 (proposed by Luka):
 
-12. **Removing a dealer works like adding one:** one per PR, only through `dealers.mjs remove --id` after the requester confirms the exact entry, from every site it is on. It is expected unless the dealer is one of the six on product pages or a service centre. A dealer added with a wrong name, phone or site is removed and then added again.
+12. **Removing a dealer works like adding one:** one per PR, only through `dealers.mjs remove --id` after the requester confirms the exact entry, from every site it is on. A dealer added with a wrong name, phone or site is removed and then added again.
+
+2026-12-16 (umbrella ADR 0376):
+
+13. **The skill is user-invocable only** (`disable-model-invocation: true`). It shows its plan, each dealer it adds, moves or removes, and writes nothing before the requester's yes.
 
 ## Setup
 
-**Filip, once this PR is on `main`.** PRs use the base branch's CODEOWNERS and the dealer-change script from the base commit, so both apply from the first PR after the merge.
-1. Settings → General: "Allow auto-merge" and "Automatically delete head branches" (`gh pr merge --auto` ignores `--delete-branch`).
-2. Once `dealer-change` has run on a PR (GitHub offers a check for a ruleset after it has run in the last seven days), Ruleset on `main`: add `dealer-change` to the required checks, keep `strict` off, and pin it to the GitHub Actions app, so a commit status set with a personal token cannot stand in for it. Make sure Repository admin is a bypass actor: with `* @filiptrivan` every PR of Filip's own needs a code-owner review he cannot give himself.
-3. Invite Aleksa with write access.
+**Filip, once.** Settings → General: "Automatically delete head branches", so a landed `dealers/<id>` branch goes. Invite the requester with write access.
 
 The skill's `allowed-tools` cover only the turn that starts it; after that the allow rules in `.claude/settings.json` (decision 11) cover its git and gh steps, once the requester has accepted Claude Code's workspace trust dialog for the repo. A clone whose remote is not `origin` gets a prompt for the branch and the push, which the skill tells the requester is safe to allow; `allowed-tools` use the same forms as the rules.
 
 **Aleksa, on Claude Code on the web** (Filip's direction in Slack, 2026-10-01; docs: https://code.claude.com/docs/en/claude-code-on-the-web):
 - His own Pro, Max or Team plan; the repo connected (the Claude GitHub App may need installing on Filip's account to push to it).
 - The environment's network access set to Custom, with the default list kept, plus `nominatim.openstreetmap.org`, `maps.app.goo.gl` and `goo.gl`. The default trusted list has no OSM or Google Maps hosts. Each environment has its own list, so this is once per person.
-- `git push` works only on the session's own branch, so the skill uses that branch and does one dealer per session. Whether the proxy allows `gh pr merge --auto` is not documented: the skill falls back to the "Enable auto-merge" button.
+- `git push` works only on the session's own branch, so the skill uses that branch and does one dealer per session.
 - Locally instead: Node 22 or newer, git, `gh auth login`, a clone of the repo, then `claude` in it.
 
 ## What the research found (2026-10-02, official docs first)
 
-- A required check whose workflow is filtered out (paths) stays "Expected" and blocks the merge, so `dealer-change` runs on every PR and passes at once when no dealer file changed.
-- With 0 required approvals and code-owner review on, a PR touching only ownerless files needs no review. A CODEOWNERS line with a path and no owner makes that path ownerless; the last match wins; exact paths, since a bare `dealers.ts` would also exempt `packages/shared/src/types/dealers.ts`.
-- `require_extra_approval_for_unattributed_changes` in the ruleset concerns Copilot pull requests and has no effect with 0 required approvals.
-- `gh pr merge --auto` merges at once when the PR is already mergeable; right after `gh pr create` the required checks are pending, so auto-merge is enabled normally.
+- `dealer-change` has no paths filter, so it runs on every PR and passes at once when no dealer file changed.
+- A CODEOWNERS line with a path and nobody after it means GitHub asks nobody to review that path; the last match wins; exact paths, since a bare `dealers.ts` would also match `packages/shared/src/types/dealers.ts`.
 - Short Google links: every `maps.app.goo.gl` link tested answered 302 without a browser, but only those shared from a computer carried the place's `!3d!4d`; links shared from the phone app carry only a place id. `@lat,lng` is the map centre, not the place. `goo.gl/maps/...` links made by Google apps keep working; `share.google/...` answers with an HTML page. Reading one redirect from a link a person shared is not page scraping.
-- Limits of the gate: anyone with write access can post a check run or edit a workflow on a branch, so the gate stops mistakes, not a malicious collaborator. Workflow and skill edits are code-owned, so they need Filip.
+- Limits of the check: it stops mistakes, not a malicious collaborator. The queue lands only a PR that changes the two dealer lists, and the check refuses any change outside their DEALERS arrays, so no PR code reaches the build that way.
 
 ## The dealer-change check
 
-The skill (so the requester is told what happens next) and the check (`scripts/classify-pr.mjs`) call the same `classifyChange()`. The check takes the script from the base commit and reads the PR's dealer files with `git show`, so no PR code runs. The files are parsed as text: one `key: "string",` per line, the one-line `coordinates`, `// comments`, `...SPREAD,`; any other shape is an error, so an unusual edit is never classified as routine.
+The skill (so a write that would fail is restored at once) and the check (`scripts/classify-pr.mjs`) call the same `checkDealerChange()`. The check takes the script from the base commit and reads the PR's dealer files with `git show`, so no PR code runs. The files are parsed as text: one `key: "string",` per line, the one-line `coordinates`, `// comments`, `...SPREAD,`; any other shape is an error. The text outside the DEALERS array and its `...SPREAD,` lines must stay as they were, so a dealer PR carries no code. The pin on its street is not checked here: OpenStreetMap is the skill's check before it writes, and a CI run would call Nominatim for every PR.
 
 ## The pin check (`scripts/lib/osm.mjs`)
 
@@ -72,7 +71,7 @@ Test on 120 shops in Belgrade and Novi Sad (2026-10-02; 95 from OpenStreetMap wi
 - `category: "dealer"` for any physical shop (with `website` when it also sells online); `"online"` only for a webshop without a retail location.
 - Every new dealer goes at the end of the list (before `...SERVICE_DEALERS` on dck).
 - Field order `id, name, address, city, phone, email, website, logoSrc, category, coordinates`; empty fields are omitted; `address` without a postal code; `website` as `https://host/` (an http:// site is written as https:// with a warning to check the link); `id` is ASCII kebab-case (`đ` becomes `d`, `&` becomes `and`), and a second shop of a chain gets the street or settlement appended (`doming-zrenjaninski-put`). No `logoSrc`: new entries cannot reach the only place that renders logos.
-- `add`, `move` and `remove` write the text, parse both files again with the same parser the dealer-change check uses, compare them entry by entry with what was intended and restore the originals on any mismatch or when the change would be `invalid`.
+- `add`, `move` and `remove` write the text, parse both files again with the same parser the dealer-change check uses, compare them entry by entry with what was intended and restore the originals on any mismatch or when the dealer-change check would fail.
 
 ## Trying it out
 

@@ -11,9 +11,8 @@
 //   dealers.mjs remove --id <id>
 //
 // add and move check the pin, write the file, read it back with the parser the PR check uses,
-// compare with what was intended and restore the original on any mismatch; remove takes one
-// dealer out the same way. Then they say whether the change is "expected" (merges by itself) or
-// waits for Filip, by the same rule the PR check applies (classify-pr.mjs).
+// compare with what was intended and restore the original on any mismatch or when the
+// dealer-change check (classify-pr.mjs) would fail; remove takes one dealer out the same way.
 import fs from "node:fs";
 import path from "node:path";
 import { readOptions, print, fail, run, REPO_ROOT, SITES, SERVICE_FILES, LIVE_PAGES, UPSTREAM_REPO } from "./lib/common.mjs";
@@ -24,7 +23,7 @@ import {
   replaceEntry,
   removeEntry,
   checkEntry,
-  classifyChange,
+  checkDealerChange,
   serviceIds,
   FIELD_ORDER,
 } from "./lib/dealers-io.mjs";
@@ -156,10 +155,10 @@ function refuseOnMain() {
 
 const fingerprint = (list) => list.map((d) => JSON.stringify([...FIELD_ORDER, "coordinates"].map((k) => d[k] ?? null))).join("\n");
 
-// Writes every site with `edit`, parses the written files again, compares them with `expected`
-// and classifies the change by the same rule as the dealer-change check, so the requester knows
-// what happens next. A write that differs from the plan or is `invalid` is restored.
-function writeVerified(sites, edit, expected) {
+// Writes every site with `edit`, parses the written files again, compares them with `planned`
+// and checks the change by the same rule as the dealer-change check. A write that differs from
+// the plan or that the check would fail is restored.
+function writeVerified(sites, edit, planned) {
   const before = parseAll();
   const restore = () => sites.forEach((site) => fs.writeFileSync(path.join(REPO_ROOT, SITES[site]), before[site].text));
   const changed = sites.map((site) => SITES[site]);
@@ -167,10 +166,10 @@ function writeVerified(sites, edit, expected) {
   try {
     for (const site of sites) fs.writeFileSync(path.join(REPO_ROOT, SITES[site]), edit(site, before[site].text, before[site].eol));
     const after = parseAll();
-    const off = sites.find((site) => fingerprint(entriesOf(after[site])) !== fingerprint(expected(site)));
+    const off = sites.find((site) => fingerprint(entriesOf(after[site])) !== fingerprint(planned(site)));
     if (off) throw new Error(`${off}: fajl posle upisa ne odgovara planu`);
-    gate = classifyChange(before, after, changed, reservedIds());
-    if (gate.kind === "invalid") throw new Error(gate.errors.join("; "));
+    gate = checkDealerChange(before, after, changed, reservedIds());
+    if (!gate.ok) throw new Error(gate.errors.join("; "));
   } catch (err) {
     restore();
     fail(`Upis je vraćen na staro stanje: ${err.message}`);
@@ -195,8 +194,7 @@ function report(sites, pin, written, warnings) {
     ok: true,
     changed: written.changed,
     pin: { ...pin, links: mapLinks(pin) },
-    expected: written.gate.kind === "expected",
-    gate: written.gate.reasons ?? written.gate.errors,
+    gate: written.gate.reasons,
     livePages: sites.map((s) => LIVE_PAGES[s]),
     warnings,
   });
@@ -307,8 +305,7 @@ function cmdRemove() {
     ok: true,
     changed: written.changed,
     removed,
-    expected: written.gate.kind === "expected",
-    gate: written.gate.reasons ?? written.gate.errors,
+    gate: written.gate.reasons,
     livePages: sites.map((s) => LIVE_PAGES[s]),
   });
 }
@@ -352,7 +349,7 @@ function cmdCheck() {
   // Two open dealer PRs both append at the end of the list, so the second one conflicts,
   // and GitHub runs no checks on a conflicting PR.
   const open = run("gh", ["pr", "list", "--repo", UPSTREAM_REPO, "--state", "open", "--search", "(dealers) in:title", "--json", "url,title"]);
-  // Titles this skill writes (SKILL.md step 5): "feat(dealers): add X to both sites", "fix(dealers): move X to ...",
+  // Titles this skill writes (SKILL.md step 6): "feat(dealers): add X to both sites", "fix(dealers): move X to ...",
   // "fix(dealers): remove X from both sites".
   const skillTitle = /^(feat\(dealers\): add .+ to (both sites|dck|sg-tools)|fix\(dealers\): move .+ to .+|fix\(dealers\): remove .+ from (both sites|dck|sg-tools))$/;
   let pending = [];

@@ -1,6 +1,6 @@
 // The two dealer lists read as plain text (one reader for the skill and the dealer-change check),
 // writing one entry at a fixed anchor with the file's own line endings, the data rules, and the
-// "expected change" rule.
+// dealer-change check itself (checkDealerChange).
 import { SITES } from "./common.mjs";
 import { inSerbia } from "./geo.mjs";
 
@@ -138,12 +138,9 @@ export function checkEntry(d, { strict = false } = {}) {
   return { errors, warnings };
 }
 
-// Whole-site rules. `bySite` is { dck: Dealer[], "sg-tools": Dealer[] }. `mismatches` (the same
-// dealer differing between the sites) are kept apart: they are a decision for Filip, not a
-// broken file.
+// Whole-site rules. `bySite` is { dck: Dealer[], "sg-tools": Dealer[] }.
 function checkSites(bySite) {
   const errors = [];
-  const mismatches = [];
   for (const [site, dealers] of Object.entries(bySite)) {
     const seen = new Set();
     for (const d of dealers) {
@@ -161,52 +158,55 @@ function checkSites(bySite) {
       const o = other.get(d.id);
       if (!o) continue;
       for (const key of FIELD_ORDER.filter((k) => k !== "logoSrc")) {
-        if ((d[key] ?? "") !== (o[key] ?? "")) mismatches.push(`${d.id}: ${key} se razlikuje između sajtova ("${d[key] ?? ""}" / "${o[key] ?? ""}")`);
+        if ((d[key] ?? "") !== (o[key] ?? "")) errors.push(`${d.id}: ${key} se razlikuje između sajtova ("${d[key] ?? ""}" / "${o[key] ?? ""}")`);
       }
       if (d.coordinates?.lat !== o.coordinates?.lat || d.coordinates?.lng !== o.coordinates?.lng) {
-        mismatches.push(`${d.id}: koordinate se razlikuju između sajtova`);
+        errors.push(`${d.id}: koordinate se razlikuju između sajtova`);
       }
     }
   }
-  return { errors, mismatches };
+  return errors;
 }
 
 // Ids of the dck service centres (service-centers.ts): `...SERVICE_DEALERS` puts them into the
 // same marker map, so a dealer may not reuse one (dealer-map.tsx keeps the first marker per id).
 export const serviceIds = (text) => [...String(text ?? "").matchAll(/^\s*id:\s*"([^"]+)",\s*$/gm)].map((m) => m[1]);
 
-const DATA_KEYS = [...FIELD_ORDER, "coordinates", "comments"];
-const changedKeys = (a, b) =>
-  DATA_KEYS.filter((k) => JSON.stringify(a[k] ?? (k === "comments" ? [] : null)) !== JSON.stringify(b[k] ?? (k === "comments" ? [] : null)));
-const MOVABLE = new Set(["address", "city", "coordinates"]);
+// The file around the DEALERS array: the imports and code before `[`, and everything after `];`.
+// The parser reads only the array, so this text must stay as it was: a dealers.ts file runs at build.
+function frame(text) {
+  const lines = text.split(/\r?\n/);
+  const { start, end } = arrayBounds(lines);
+  return { before: lines.slice(0, start + 1).join("\n"), after: lines.slice(end).join("\n") };
+}
+
+const DATA_KEYS = [...FIELD_ORDER, "coordinates"];
+const sameData = (a, b) => DATA_KEYS.every((k) => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
+const spreadsOf = (parsed) => parsed.items.filter((d) => d.spread).map((d) => d.spread).join(",");
 
 /**
- * The one place that says what an "expected" dealer change is, the kind that merges with no human
- * review (Filip's decisions on PR #20, reference.md); SKILL.md, reference.md, dealer-change.yml
- * and CODEOWNERS point here. Expected means all of:
- * - exactly one dealer added at the end of the list, one existing dealer's address, city and
- *   coordinates changed and nothing else of it, or one dealer removed;
- * - on one site, or the same on both; a dealer listed on both sites moves on both and is removed
- *   from both;
- * - category `dealer` or `online` (a service centre is Filip's), and an added or moved entry passes
- *   the format rules of `checkEntry` with `strict` (no postal code in the address, an https
- *   website, an address for a shop);
- * - every dealer listed on both sites the same on both, across the whole list;
- * - the first 6 dealers on product pages unchanged, and no logo or comment on a new entry;
- * - each file otherwise byte for byte the same.
- * Any other dealer change waits for @filiptrivan.
+ * The dealer-change check (umbrella ADR 0376): what a person cannot check by eye. A dealer row is
+ * content, so an add, a move, a delete or several at once all pass when:
+ * - the PR changes only the two dealer lists;
+ * - each list parses, and outside its DEALERS array the file is byte for byte the same (no code);
+ * - no id repeats, and no dealer takes a dck service centre's id;
+ * - each pin is in Serbia, and each added or changed entry passes `checkEntry` with `strict`;
+ * - a dealer listed on both sites is the same on both (only the logo may differ).
+ * The pin on its street is checked by the skill before it writes (`checkPin` in osm.mjs).
  *
  * `base` and `head` map site -> parseDealers() result (or null for a missing file);
  * `changedFiles` are all files the PR changes, repo-relative with forward slashes;
  * `reservedIds` maps site -> ids already used outside the list (dck service centres).
- * kind: none | mixed | expected | owner | invalid. `ok` says whether the check passes: `none`
- * and `mixed` pass (CODEOWNERS makes Filip review a mixed PR), `owner` passes after Filip
- * approves, `invalid` (a file that cannot be read, a duplicate id, a pin outside Serbia) only
- * with his bypass.
+ * Returns { kind, ok, reasons | errors }. kind: none (no dealer list changes) | dealers | mixed
+ * (other files too) | invalid. Only `none` and `dealers` pass.
  */
-export function classifyChange(base, head, changedFiles, reservedIds = {}) {
+export function checkDealerChange(base, head, changedFiles, reservedIds = {}) {
   const touched = Object.keys(SITES).filter((s) => changedFiles.includes(SITES[s]));
   if (!touched.length) return { kind: "none", ok: true, reasons: ["PR ne menja spisak dilera."] };
+  const others = changedFiles.filter((f) => !Object.values(SITES).includes(f));
+  if (others.length) {
+    return { kind: "mixed", ok: false, errors: [`PR sa dilerima menja samo dva spiska dilera, a menja i: ${others.join(", ")}`] };
+  }
 
   const errors = [];
   for (const site of Object.keys(SITES)) {
@@ -215,83 +215,33 @@ export function classifyChange(base, head, changedFiles, reservedIds = {}) {
     if (touched.includes(site) && base[site]?.errors.length) errors.push(`${site} (pre izmene): ${base[site].errors.join("; ")}`);
   }
   if (errors.length) return { kind: "invalid", ok: false, errors };
+
+  const reasons = [];
+  for (const site of touched) {
+    const [was, is] = [base[site], head[site]];
+    if (!was) {
+      errors.push(`${site}: fajl dilera je nov`);
+      continue;
+    }
+    const [a, b] = [frame(was.text), frame(is.text)];
+    if (a.before !== b.before || a.after !== b.after) errors.push(`${site}: menja se kod van niza DEALERS`);
+    if (spreadsOf(was) !== spreadsOf(is)) errors.push(`${site}: menja se red „...“ u nizu DEALERS`);
+
+    const before = new Map(entriesOf(was).map((d) => [d.id, d]));
+    const after = entriesOf(is);
+    const added = after.filter((d) => !before.has(d.id));
+    const moved = after.filter((d) => before.has(d.id) && !sameData(before.get(d.id), d));
+    const removed = [...before.keys()].filter((id) => !after.some((d) => d.id === id));
+    for (const d of [...added, ...moved]) errors.push(...checkEntry(d, { strict: true }).errors.map((e) => `${site}: ${e}`));
+    const list = (verb, ids) => (ids.length ? [`${site}: ${verb} ${ids.join(", ")}`] : []);
+    reasons.push(...list("dodat", added.map((d) => d.id)), ...list("izmenjen", moved.map((d) => d.id)), ...list("uklonjen", removed));
+  }
+
   const whole = checkSites(Object.fromEntries(Object.keys(SITES).map((s) => [s, entriesOf(head[s])])));
   const taken = Object.entries(reservedIds).flatMap(([s, ids]) =>
     entriesOf(head[s]).filter((x) => ids.includes(x.id)).map((x) => `${s}: id "${x.id}" već koristi ovlašćeni servis`),
   );
-  if (whole.errors.length || taken.length) return { kind: "invalid", ok: false, errors: [...whole.errors, ...taken] };
-
-  if (changedFiles.some((f) => !Object.values(SITES).includes(f))) {
-    return { kind: "mixed", ok: true, reasons: ["PR menja i druge fajlove osim dilera; njih pregleda @filiptrivan (CODEOWNERS).", ...whole.mismatches] };
-  }
-
-  const why = [...whole.mismatches];
-  const deltas = {};
-  for (const site of touched) {
-    const before = new Map(entriesOf(base[site]).map((d) => [d.id, d]));
-    const after = new Map(entriesOf(head[site]).map((d) => [d.id, d]));
-    deltas[site] = {
-      added: [...after.keys()].filter((id) => !before.has(id)),
-      removed: [...before.keys()].filter((id) => !after.has(id)),
-      changed: [...after.keys()].filter((id) => before.has(id)).map((id) => ({ id, keys: changedKeys(before.get(id), after.get(id)) })).filter((c) => c.keys.length),
-      before,
-      after,
-    };
-  }
-  const d = Object.values(deltas);
-  const isAdd = d.every((x) => x.added.length === 1 && !x.removed.length && !x.changed.length);
-  const isMove = d.every((x) => !x.added.length && !x.removed.length && x.changed.length === 1);
-  const isRemove = d.every((x) => !x.added.length && x.removed.length === 1 && !x.changed.length);
-  const ids = new Set(d.map((x) => (isAdd ? x.added[0] : isRemove ? x.removed[0] : x.changed[0]?.id)));
-  let entry = null;
-  if (!isAdd && !isMove && !isRemove) why.push("nije tačno jedan dodat, pomeren ili uklonjen diler (dodato, obrisano ili menjano je više stavki)");
-  else if (ids.size !== 1) why.push("na dva sajta su izmenjeni različiti dileri");
-  else {
-    const id = [...ids][0];
-    const versions = d.map((x) => (isRemove ? x.before : x.after).get(id));
-    entry = versions[0];
-    if (entry.category === "service") why.push(`${id} je ovlašćeni servis; servise menja Filip`);
-    if (isAdd) {
-      if (versions.some((v) => v.logoSrc || v.comments.length)) why.push(`novi diler ${id} ima logo ili komentar`);
-    } else if (isRemove) {
-      // checkSites compares only dealers still on both sites, so a removal from one of two is caught here.
-      const untouched = Object.keys(SITES).filter((s) => !touched.includes(s));
-      if (untouched.some((s) => entriesOf(head[s]).some((x) => x.id === id))) why.push(`${id} ostaje na drugom sajtu; diler se uklanja sa svih sajtova na kojima je`);
-    } else {
-      const keys = new Set(d.flatMap((x) => x.changed[0].keys));
-      const extra = [...keys].filter((k) => !MOVABLE.has(k));
-      if (extra.length) why.push(`kod dilera ${id} menja se i ${extra.join(", ")}, a pomeranje sme da menja samo adresu, mesto i koordinate`);
-      // A dealer listed on both sites but moved on one shows up above as a cross-site mismatch.
-    }
-    // The first 6 dealers on product pages never change through the skill (a new one goes at the
-    // end), so this catches moving one of them or a reorder.
-    for (const site of touched) {
-      const six = (p) => JSON.stringify(entriesOf(p).filter((x) => x.category !== "service").slice(0, 6));
-      if (six(base[site]) !== six(head[site])) why.push(`${site}: menja se neki od prvih 6 dilera na stranici proizvoda`);
-    }
-    // "Nothing else", byte for byte: the PR's file must equal the base file with exactly this one
-    // block written by this skill's own writer (end of the list for an add, in place for a move,
-    // taken out for a remove). Catches edits outside the array, reordering, comments, formatting
-    // and line endings.
-    if (!why.length) {
-      for (const site of touched) {
-        const { text, eol } = base[site];
-        const own = d[touched.indexOf(site)].after.get(id);
-        const want = isAdd ? insertEntry(text, eol, own) : isRemove ? removeEntry(text, eol, id) : replaceEntry(text, eol, own);
-        if (want !== head[site].text) why.push(`${site}: osim jednog dilera menja se još nešto u fajlu (redosled, komentari, razmaci ili drugi kod)`);
-      }
-    }
-    // An entry that is going away need not meet the format rules.
-    if (!isRemove) why.push(...checkEntry(entry, { strict: true }).errors);
-  }
-
-  if (why.length) return { kind: "owner", ok: false, reasons: why };
-  const where = isRemove
-    ? (touched.length === 2 ? "sa oba sajta" : `sa sajta ${touched[0]}`)
-    : (touched.length === 2 ? "na oba sajta, isto na oba" : `na sajtu ${touched[0]}`);
-  return {
-    kind: "expected",
-    ok: true,
-    reasons: [`${isAdd ? "Dodat" : isRemove ? "Uklonjen" : "Pomeren"} je jedan diler (${entry.id}) ${where}.`],
-  };
+  errors.push(...whole, ...taken);
+  if (errors.length) return { kind: "invalid", ok: false, errors: [...new Set(errors)] };
+  return { kind: "dealers", ok: true, reasons: reasons.length ? reasons : ["Spisak dilera se menja samo u redosledu ili komentarima."] };
 }

@@ -42,7 +42,7 @@
       "Bash(git commit -m * -- apps/sg-tools/constants/dealers.ts)",
       "Bash(git push -u origin dealers/*)",
       "Bash(gh pr create --repo filiptrivan/stridon-presentational-websites --base main --head dealers/*)",
-      "Bash(gh pr merge --auto --squash *)",
+      "Bash(gh pr checks * --watch)",
       "WebFetch(domain:www.spiderly.dev)",
       "WebFetch(domain:nextjs.org)",
       "WebFetch(domain:react.dev)",

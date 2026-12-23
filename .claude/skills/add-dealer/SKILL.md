@@ -1,7 +1,8 @@
 ---
 name: add-dealer
-description: Adds a DCK or SG TOOLS dealer (diler, prodavac, radnja, online prodavnica) to the /gde-kupiti map of dcksrbija.rs and sgtools.rs, moves an existing dealer to a new address, or removes one. The pin comes from the shop's Google Maps link, OpenStreetMap checks that it is on the stated street, and an expected change merges by itself. Use when someone says "dodaj dilera", "novi diler", "ubaci prodavca", "dodaj radnju na mapu", "diler se preselio", "pomeri dilera", "ukloni dilera", "obriši dilera", "skini dilera sa mape", or sends a dealer's name, address and Google Maps link.
+description: Adds a DCK or SG TOOLS dealer (diler, prodavac, radnja, online prodavnica) to the /gde-kupiti map of dcksrbija.rs and sgtools.rs, moves an existing dealer to a new address, or removes one. The pin comes from the shop's Google Maps link, and OpenStreetMap checks that it is on the stated street. The person says yes to the plan, and the Merge queue lands the PR once its checks pass.
 argument-hint: "[firma] [adresa] [Google Maps link] [dck|sg|oba]"
+disable-model-invocation: true
 allowed-tools:
   - Bash(node .claude/skills/add-dealer/scripts/dealers.mjs *)
   - Bash(git fetch *)
@@ -11,7 +12,7 @@ allowed-tools:
   - Bash(git commit -m * -- apps/sg-tools/constants/dealers.ts)
   - Bash(git push -u origin dealers/*)
   - Bash(gh pr create --repo filiptrivan/stridon-presentational-websites --base main --head dealers/*)
-  - Bash(gh pr merge --auto --squash *)
+  - Bash(gh pr checks * --watch)
 hooks:
   PreToolUse:
     - matcher: "Edit|Write|MultiEdit"
@@ -34,7 +35,7 @@ Run every command from the repo root. Scripts print JSON, errors included; messa
 4. **The printed address is the official one the requester gives** (for example from the dealer's website); the pin sits on the building the shop is actually in. When the script says the two do not describe the same place, ask the requester which is right. Never choose yourself.
 5. **Do not fetch CompanyWall or the dealer's website** with tools; use what the requester wrote. A CompanyWall link goes into the PR text as-is.
 6. One dealer per branch and per PR, one at a time. Renaming, changing the phone or email, logos and service centres are out of scope: say that Filip handles those. A dealer added with a wrong name, phone or site is removed and, once that is live, added again.
-7. Never push to `main`. Auto-merge is turned on only when the script says the change is `expected` (the rule is `classifyChange()` in `scripts/lib/dealers-io.mjs`).
+7. **The requester's yes is the review** (umbrella ADR 0376). Run `add`, `move` or `remove` only after they say yes to the plan (step 3). Never push to `main`: the Merge queue lands the PR once its checks pass, and nobody else reviews it.
 8. OpenStreetMap's Nominatim is used only through the script, within its usage policy (https://operations.osmfoundation.org/policies/nominatim/): one dealer at a time, never in a loop.
 
 ## Steps
@@ -51,13 +52,21 @@ Run every command from the repo root. Scripts print JSON, errors included; messa
 
 For a dealer who **moved**: which dealer, the new address and the new Google Maps link.
 
-For a dealer to **remove**: find it with `list --find "<name>"`, show the requester the exact entry and ask: "Uklanjam <name>, <address>, <city> sa <oba sajta / DCK / SG TOOLS>. Da li je to taj diler?" Run `remove` only after a clear yes. If several entries match (a chain), list them with addresses and let the requester pick; never pick or guess the id yourself.
+For a dealer to **remove**: find it with `list --find "<name>"`. If several entries match (a chain), list them with addresses and let the requester pick; never pick or guess the id yourself.
 
 Then `node .claude/skills/add-dealer/scripts/dealers.mjs list --find "<name>"`. Adding a dealer that is already on the map: ask whether it moved. Note `newId` (or the existing id when moving).
 
-**3. Branch.** `git fetch <remote> main`, then `git switch -c dealers/<id> <remote>/main` (`dealers/remove-<id>` for a removal); `<branch>` is now that branch. If that fails (local changes), stop and tell the requester. With `cloud: true` (Claude Code on the web) do not create a branch: `git push` works only on the session's own branch, so stay on `branch` (one dealer per session).
+**3. Plan.** Show the requester what you will change and ask for a yes, for an add and a move as for a remove. One line per dealer, then the question:
+- add: "Dodajem <name>, <address>, <city> na <oba sajta / DCK / SG TOOLS>."
+- move: "Pomeram <name> sa <old address, city> na <new address, city>."
+- remove: "Uklanjam <name>, <address>, <city> sa <oba sajta / DCK / SG TOOLS>."
+- then: "Da li je to to?"
 
-**4. Write.** One command, on one line:
+Go on only after a clear yes. On anything else, fix the facts and show the plan again. Write nothing before the yes.
+
+**4. Branch.** `git fetch <remote> main`, then `git switch -c dealers/<id> <remote>/main` (`dealers/remove-<id>` for a removal); `<branch>` is now that branch. If that fails (local changes), stop and tell the requester. With `cloud: true` (Claude Code on the web) do not create a branch: `git push` works only on the session's own branch, so stay on `branch` (one dealer per session).
+
+**5. Write.** One command, on one line:
 ```
 node .claude/skills/add-dealer/scripts/dealers.mjs add --name "<name>" --sites dck,sg-tools --category dealer|online --street "<street>" --number "<no>" --place "<settlement>" [--municipality "<municipality>"] [--link "<Google Maps link>"] [--phone "0XX/XXX-XXXX"] [--email ...] [--website ...]
 node .claude/skills/add-dealer/scripts/dealers.mjs move --id <id> --street "<street>" --number "<no>" --place "<settlement>" [--link "<Google Maps link>"]
@@ -66,7 +75,7 @@ node .claude/skills/add-dealer/scripts/dealers.mjs remove --id <id>
 `--sites` is `dck`, `sg-tools` or both. `--link` is required for a radnja, in `add` and in `move`; for a webshop leave it out (the registered office comes from OpenStreetMap) unless the script asks for one. Phone format `0XX/XXX-XXXX` like the other entries; the address never contains a postal code.
 
 What comes back:
-- `ok: true`: written and verified. Show `warnings` (another dealer within 50 m, a similar name, a website switched from http:// to https://) and ask before going on if one of them may mean the dealer is already there. After `remove`, `removed` is the entry taken out, for the PR text.
+- `ok: true`: written, verified and passing the dealer-change check. Show `warnings` (another dealer within 50 m, a similar name, a website switched from http:// to https://) and ask before going on if one of them may mean the dealer is already there. After `remove`, `removed` is the entry taken out, for the PR text.
 - `code: not_found` (remove): the id is not on the map. A dealer whose own PR is still open is not on the map yet: wait until it is live, or ask Filip.
 - `code: already_on_map`: the same shop is already listed; tell the requester where (`existing`) and stop.
 - `code: name_taken`: another shop with the same name is on the map (a chain). Ask: "Na mapi već postoji <name> na adresi <existing>. Da li je ovo nova radnja istog lanca?" On yes, rerun with `--id <suggestedId>` (the name on the map stays the same).
@@ -79,14 +88,16 @@ What comes back:
 - `code: bad_args`: the command itself is wrong (an unknown command or option, a missing or wrong value); fix it from `error` and rerun, without bothering the requester.
 - `Upis je vraćen na staro stanje`: nothing was written. Tell the requester that Filip has to look at it and stop.
 
-**5. Commit.** `git commit -m "<subject>" -m "<body>" -- <the files in changed>`, no `git add` (a commit with paths takes exactly those files). Write each `-m` as one quoted line, without a heredoc or `$(…)`, so the repo's permission rule for it applies. In English:
+**6. Commit.** `git commit -m "<subject>" -m "<body>" -- <the files in changed>`, no `git add` (a commit with paths takes exactly those files). Write each `-m` as one quoted line, without a heredoc or `$(…)`, so the repo's permission rule for it applies. In English:
 - subject: `feat(dealers): add <Name> to both sites` (or `to dck`, `to sg-tools`), `fix(dealers): move <Name> to <address>`, or `fix(dealers): remove <Name> from both sites` (or `from dck`, `from sg-tools`);
 - body, one or two short lines: where the pin comes from (the requester's Google Maps link, or OSM for a webshop) and `pin.osmCheck`; for a removal, the requester's reason if they gave one.
 
-**6. Pull request.** By `route`:
-- `push`: `git push -u <remote> <branch>`, then `gh pr create --repo filiptrivan/stridon-presentational-websites --base main --head <branch> --title "<subject>" --body "<body>"`, in this order. The body is one quoted argument (no heredoc or `$(…)`), in English, short: what was added or moved, the address, the pin with `pin.links` (OSM and Google), the link the requester sent, `pin.osmCheck`, the CompanyWall link if given, `gate`, and "Map data © OpenStreetMap contributors" when the pin came from OSM. For a removal: what was removed and from which sites, the whole `removed` entry (coordinates included, so it can be added back), the reason if given, and `gate`.
-  - `expected: true`: `gh pr merge --auto --squash <PR url>` (it merges at once if the checks already passed; the repo deletes merged branches itself). If it is refused as not allowed (on the web the GitHub proxy may not offer auto-merge), tell the requester to open the PR link and click "Enable auto-merge". Then: "Gotovo, diler ide na sajt sam čim prođu provere. Kad se pojavi, pogledaj ga na <livePages> i javi mi ako pin nije na pravom mestu." After a removal: "Gotovo, diler nestaje sa sajta čim prođu provere. Proveri na <livePages>."
-  - `expected: false`: do not turn on auto-merge. Say that it went to Filip for approval and why, in one sentence from `gate`.
+**7. Pull request.** By `route`:
+- `push`: `git push -u <remote> <branch>`, then `gh pr create --repo filiptrivan/stridon-presentational-websites --base main --head <branch> --title "<subject>" --body "<body>"`, in this order. The body is one quoted argument (no heredoc or `$(…)`), in English, short: what was added or moved, the address, the pin with `pin.links` (OSM and Google), the link the requester sent, `pin.osmCheck`, the CompanyWall link if given, `gate` (what the dealer-change check saw), and "Map data © OpenStreetMap contributors" when the pin came from OSM. For a removal: what was removed and from which sites, the whole `removed` entry (coordinates included, so it can be added back), the reason if given, and `gate`.
+
+  Then wait for the PR's checks: `gh pr checks <PR url> --watch` (a few minutes). Your last message is one of:
+  - all passed: "Gotovo: <PR url>. Merge queue spaja PR sam, a diler se pojavi na sajtu sa sledećim objavljivanjem sajta. Tada ga pogledaj na <livePages> i javi mi ako pin nije na pravom mestu." After a removal: "Gotovo: <PR url>. Diler nestaje sa sajta sa sledećim objavljivanjem. Proveri na <livePages>."
+  - a check failed: name the check and its message in plain words, and say that Filip has to look at it. The PR stays open, and the queue does not land it.
 - `dry-run` (`ADD_DEALER_DRY_RUN` is set, for trying the skill out): stop after the commit. Show the commit and the PR text and say that nothing was sent.
 
 A pin that turns out wrong on the live site is fixed with `move` and a better link.

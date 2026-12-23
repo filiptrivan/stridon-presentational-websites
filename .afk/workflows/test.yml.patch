@@ -1,0 +1,25 @@
+diff --git a/.github/workflows/test.yml b/.github/workflows/test.yml
+index cc626ba..f3ce57e 100644
+--- a/.github/workflows/test.yml
++++ b/.github/workflows/test.yml
+@@ -31,8 +31,9 @@ jobs:
+   # `unit` rather than folded into it, because `pnpm preflight` (turbo) halts on the first failing
+   # task, and a lint error must not hide the test result.
+   lint:
+-    # Required check of ruleset 17743804 ("main — tests + code owners"): renaming it leaves the
+-    # check "Expected" and blocks every PR.
++    # The Merge queue reads this check by name before it lands a dealer PR (umbrella ADR 0376,
++    # `checks` of stridon's row in the umbrella's scripts/deploy-watch/batch-repos.mjs): a rename
++    # here is a rename there too.
+     name: Lint
+     runs-on: ubuntu-24.04
+     steps:
+@@ -48,7 +49,7 @@ jobs:
+       - run: pnpm lint
+ 
+   unit:
+-    # Required check of ruleset 17743804, like `Lint`.
++    # The Merge queue reads this check by name, like `Lint`.
+     name: Unit tests
+     runs-on: ubuntu-24.04
+     steps:

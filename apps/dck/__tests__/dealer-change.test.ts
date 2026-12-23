@@ -7,20 +7,20 @@ import { DEALERS as DCK_DEALERS } from "@/constants/dealers";
 
 import { DEALERS as SG_DEALERS } from "../../sg-tools/constants/dealers";
 import {
-  classifyChange,
+  checkDealerChange,
   entriesOf,
   parseDealers,
 } from "../../../.claude/skills/add-dealer/scripts/lib/dealers-io.mjs";
 
 /**
- * `classifyChange` decides which dealer PRs merge with nobody reviewing them: the required
- * dealer-change check (.github/workflows/dealer-change.yml) passes an `expected` change and
- * auto-merge takes it from there. `owner` fails the check until @filiptrivan approves; `none` and
- * `mixed` pass it, and CODEOWNERS (`*`) makes him review those PRs instead.
+ * `checkDealerChange` is the dealer-change check (.github/workflows/dealer-change.yml). A dealer
+ * row is content (umbrella ADR 0376): any valid change to the two lists passes, and the Merge
+ * queue lands the PR. It fails a list a person cannot check by eye: one that does not parse, has
+ * code outside the array, repeats an id, takes a service centre's id, has a pin outside Serbia, or
+ * shows a shared dealer differently on the two sites.
  *
  * The lists below are written out by hand rather than with the skill's writer, so a change to the
- * writer cannot make its own output look expected. Each has 7 non-service dealers: a new one at
- * the end never reaches the 6 shown on product pages, as on the real sites.
+ * writer cannot make its own output look valid.
  */
 
 const DCK = "apps/dck/constants/dealers.ts";
@@ -81,43 +81,43 @@ const CODE = 'console.log("runs at build time");';
 
 const base = both(BASE);
 
-describe("classifyChange", () => {
+describe("checkDealerChange", () => {
   it.each([
     {
       name: "an add on one site",
       head: { dck: dck([...BASE, NEW]) },
       files: [DCK],
-      kind: "expected",
+      kind: "dealers",
     },
     {
-      name: "an add on both sites with different data",
-      head: { dck: dck([...BASE, NEW]), "sg-tools": sg([...BASE, { ...NEW, phone: "011/999-9999" }]) },
+      name: "two dealers added at once on both sites",
+      head: both([...BASE, NEW, NEW_ONLINE]),
       files: [DCK, SG],
-      kind: "owner",
-    },
-    {
-      name: "an add plus extra code in the same file",
-      head: { dck: dck([...BASE, NEW], CODE) },
-      files: [DCK],
-      kind: "owner",
-    },
-    {
-      name: "an add plus another file",
-      head: { dck: dck([...BASE, NEW]) },
-      files: [DCK, "apps/dck/app/page.tsx"],
-      kind: "mixed",
+      kind: "dealers",
     },
     {
       name: "a move on both sites",
       head: both(moved("shop-5", { address: "Nova 9", lat: 44.9 })),
       files: [DCK, SG],
-      kind: "expected",
+      kind: "dealers",
     },
     {
-      name: "a new online dealer at the end of the list",
-      head: both([...BASE, NEW_ONLINE]),
+      name: "a move of one of the first 6",
+      head: both(moved("shop-1", { address: "Nova 9" })),
       files: [DCK, SG],
-      kind: "expected",
+      kind: "dealers",
+    },
+    {
+      name: "a delete from both sites",
+      head: both(BASE.slice(0, -1)),
+      files: [DCK, SG],
+      kind: "dealers",
+    },
+    {
+      name: "a delete, a move and an add at once",
+      head: both([...moved("shop-5", { address: "Nova 9" }).filter((e) => e.id !== "shop-4"), NEW]),
+      files: [DCK, SG],
+      kind: "dealers",
     },
     {
       name: "any other file changed",
@@ -126,22 +126,22 @@ describe("classifyChange", () => {
       kind: "none",
     },
     {
-      name: "a new online dealer plus code outside the list",
-      head: both([...BASE, NEW_ONLINE], CODE),
-      files: [DCK, SG],
-      kind: "owner",
+      name: "an add plus another file",
+      head: { dck: dck([...BASE, NEW]) },
+      files: [DCK, "apps/dck/app/page.tsx"],
+      kind: "mixed",
     },
     {
-      name: "a service centre added to the list",
-      head: { dck: dck([...BASE, { ...NEW, category: "service" }]) },
+      name: "an add plus code outside the list",
+      head: { dck: dck([...BASE, NEW], CODE) },
       files: [DCK],
-      kind: "owner",
+      kind: "invalid",
     },
     {
-      name: "a move of one of the first 6",
-      head: both(moved("shop-1", { address: "Nova 9" })),
-      files: [DCK, SG],
-      kind: "owner",
+      name: "a duplicate id",
+      head: { dck: dck([...BASE, { ...NEW, id: "shop-2" }]) },
+      files: [DCK],
+      kind: "invalid",
     },
     {
       name: "a new dealer with a service centre's id",
@@ -151,46 +151,36 @@ describe("classifyChange", () => {
       kind: "invalid",
     },
     {
-      name: "a removal from both sites",
-      head: both(BASE.slice(0, -1)),
-      files: [DCK, SG],
-      kind: "expected",
-    },
-    {
-      name: "a removal of a dealer listed on one site",
-      from: { ...base, dck: dck([...BASE, NEW]) },
-      head: { dck: dck(BASE) },
+      name: "a pin outside Serbia",
+      head: { dck: dck([...BASE, { ...NEW, lat: 20.4 }]) },
       files: [DCK],
-      kind: "expected",
+      kind: "invalid",
     },
     {
-      name: "a removal from one site of a dealer on both",
-      head: { dck: dck(BASE.slice(0, -1)) },
+      name: "an add on both sites with different data",
+      head: {
+        dck: dck([...BASE, NEW]),
+        "sg-tools": sg([...BASE, { ...NEW, phone: "011/999-9999" }]),
+      },
+      files: [DCK, SG],
+      kind: "invalid",
+    },
+    {
+      name: "a move on one site of a dealer on both",
+      head: { dck: dck(moved("shop-5", { address: "Nova 9" })) },
       files: [DCK],
-      kind: "owner",
+      kind: "invalid",
     },
     {
-      name: "a removal of one of the first 6",
-      head: both(BASE.filter((entry) => entry.id !== "shop-1")),
-      files: [DCK, SG],
-      kind: "owner",
+      name: "a new shop with a postal code in its address",
+      head: { dck: dck([...BASE, { ...NEW, address: "Nova 7, 11000" }]) },
+      files: [DCK],
+      kind: "invalid",
     },
-    {
-      name: "a removal plus code outside the list",
-      head: both(BASE.slice(0, -1), CODE),
-      files: [DCK, SG],
-      kind: "owner",
-    },
-    {
-      name: "two dealers removed",
-      head: both(BASE.slice(0, -2)),
-      files: [DCK, SG],
-      kind: "owner",
-    },
-  ])("$name: $kind", ({ from = base, head, files, reserved, kind }) => {
-    const result = classifyChange(from, { ...from, ...head }, files, reserved);
+  ])("$name: $kind", ({ head, files, reserved, kind }) => {
+    const result = checkDealerChange(base, { ...base, ...head }, files, reserved);
     expect(result.kind, JSON.stringify(result.reasons ?? result.errors)).toBe(kind);
-    expect(result.ok).toBe(kind !== "owner" && kind !== "invalid");
+    expect(result.ok).toBe(kind === "dealers" || kind === "none");
   });
 });
 

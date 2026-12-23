@@ -1,10 +1,8 @@
-# Every change needs @filiptrivan's review (the main ruleset requires Code Owner review), so a
-# collaborator with write access, such as sales running the add-dealer skill, cannot merge
-# anything else on their own. Later lines win.
+# GitHub asks @filiptrivan to review each PR. The main ruleset requires no Code Owner review:
+# every change lands through the Merge queue (umbrella ADR 0376). Later lines win.
 *                                    @filiptrivan
 
-# The two dealer lists have no owner: the required dealer-change check gates them instead
-# (.github/workflows/dealer-change.yml), and what it lets through is classifyChange() in
-# .claude/skills/add-dealer/scripts/lib/dealers-io.mjs.
+# The two dealer lists name nobody, so a dealer PR asks nobody for a review: they are content,
+# and the dealer-change check (.github/workflows/dealer-change.yml) checks them.
 /apps/dck/constants/dealers.ts
 /apps/sg-tools/constants/dealers.ts
