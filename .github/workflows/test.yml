@@ -1,6 +1,8 @@
 name: Test
 
 on:
+  # Only the integration tests run on a push to main, as a watcher. The Merge queue runs lint and
+  # unit on the merged tree before the push (.pre-push-checks.json; pacms-workspace#5469).
   push:
     branches: [main]
   pull_request:
@@ -27,13 +29,15 @@ jobs:
   # client import that cannot work, not a leak. A leak still takes an explicit hand-off: a
   # NEXT_PUBLIC_ rename, or the value passed as a client prop or returned from an action.
   #
-  # Why lint is gated here and not only in the pre-push hook: CLAUDE.md → Preflight. Parallel to
-  # `unit` rather than folded into it, because `pnpm preflight` (turbo) halts on the first failing
-  # task, and a lint error must not hide the test result.
+  # Why lint is gated in the Merge queue and here, and not only in the pre-push hook: CLAUDE.md →
+  # Preflight. Parallel to `unit` rather than folded into it, because `pnpm preflight` (turbo)
+  # halts on the first failing task, and a lint error must not hide the test result.
   lint:
     # Required check of ruleset 17743804 ("main — tests + code owners"): renaming it leaves the
     # check "Expected" and blocks every PR.
     name: Lint
+    # Not on a push to main: the Merge queue ran it on the merged tree (pacms-workspace#5469).
+    if: github.event_name != 'push'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +54,8 @@ jobs:
   unit:
     # Required check of ruleset 17743804, like `Lint`.
     name: Unit tests
+    # Not on a push to main, as `Lint`.
+    if: github.event_name != 'push'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -65,7 +71,8 @@ jobs:
     # Its secrets live in the `base` Environment, which only the Base branch may use (umbrella ADR 0295 decision 7).
     environment: base
     name: Integration tests
-    needs: unit
+    # A Queue exception of .pre-push-checks.json, so it only watches: the Merge queue's Check runner
+    # holds no secret. No `needs: unit`, since unit runs in the Merge queue before the push.
     # Runs on a push to main (our change) and on the nightly schedule (drift). Skipped on PRs:
     # it writes real warranty registrations against a live backend, so it must not run on
     # fork-originated code, and PR runs would not have the secrets anyway. pa-cms's deploy runs
