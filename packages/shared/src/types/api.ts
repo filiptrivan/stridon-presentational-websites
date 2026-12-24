@@ -5861,6 +5861,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/Storefront/SignWarrantyReceiptUpload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Signs a link that lets the browser PUT one warranty receipt straight to private storage, as soon as the
+         *     person picks it (umbrella ADR 0301, decision 8). It checks the receipt's type (JPEG, PNG, WebP or PDF) and size
+         *     (at most 10 MB) first, and answers 400 when either is wrong. The PUT must send that type and exactly that size.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["WarrantyReceiptUploadRequestDTO"];
+                    "text/json": components["schemas"]["WarrantyReceiptUploadRequestDTO"];
+                    "application/*+json": components["schemas"]["WarrantyReceiptUploadRequestDTO"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WarrantyReceiptUploadDTO"];
+                        "application/json": components["schemas"]["WarrantyReceiptUploadDTO"];
+                        "text/json": components["schemas"]["WarrantyReceiptUploadDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/SubmitWarrantyRegistrationByKey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Saves a warranty registration from the browser, with the key of its uploaded receipt and the form's id. A second
+         *     submit of one form id saves nothing and answers as the first did. A receipt that is not an upload of the last
+         *     day, or whose bytes are not its type, is refused with 400.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["WarrantyRegistrationByKeyDTO"];
+                    "text/json": components["schemas"]["WarrantyRegistrationByKeyDTO"];
+                    "application/*+json": components["schemas"]["WarrantyRegistrationByKeyDTO"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WarrantyRegistrationResultDTO"];
+                        "application/json": components["schemas"]["WarrantyRegistrationResultDTO"];
+                        "text/json": components["schemas"]["WarrantyRegistrationResultDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/Storefront/SubmitWarrantyRegistration": {
         parameters: {
             query?: never;
@@ -5880,6 +5994,14 @@ export interface paths {
             requestBody?: {
                 content: {
                     "multipart/form-data": {
+                        /** Format: binary */
+                        ReceiptImage: string;
+                        /**
+                         * Format: uuid
+                         * @description Optional. The form's own id, the same on each submit of one form: a second submit with it saves nothing,
+                         *     queues no second mail, and answers as the first did.
+                         */
+                        FormId?: string;
                         /** Format: email */
                         Email: string;
                         FirstName: string;
@@ -5889,20 +6011,12 @@ export interface paths {
                         SerialNumber: string;
                         /** Format: date-time */
                         PurchaseDate: string;
-                        /** Format: binary */
-                        ReceiptImage: string;
                         DealerName?: string;
                         /** Format: int32 */
                         BrandId?: number;
                         /** @description Alternative to BrandId for presentational websites that don't have access to brand IDs. */
                         BrandSlug?: string;
                         CompanyPib?: string;
-                        /**
-                         * Format: uuid
-                         * @description Optional. The form's own id, the same on each submit of one form: a second submit with it saves nothing,
-                         *     queues no second mail, and answers as the first did.
-                         */
-                        FormId?: string;
                     };
                 };
             };
@@ -8400,8 +8514,8 @@ export interface components {
             isOrderable: boolean;
             isAooso: boolean;
             /**
-             * @description Whether this variant's stock has a LIVE source of truth — today, that it is linked to
-             *     the ERP (`WingsArticleId != null`). It is the second fact behind the product page's
+             * @description Whether this variant's stock has a LIVE source of truth: it is linked to a Wings article
+             *     that Wings still has (`LiveStockSource`, pa-cms ADR 0293). It is the second fact behind the product page's
              *     two non-orderable states (umbrella ADR 0004, GLOSSARY.md → Availability): a variant with
              *     no live source is NOT ON OFFER (it returns only by an operator's decision — 0,7% a
              *     month), one with a live source is TEMPORARILY OUT OF STOCK (7,9% a month, as goods
@@ -8944,6 +9058,53 @@ export interface components {
             verificationCode: string;
             browserId?: string | null;
             email: string;
+        };
+        /** @description Where the browser PUTs one receipt, and the key its submit then carries. */
+        WarrantyReceiptUploadDTO: {
+            /** @description A signed link for one PUT of the receipt, with its type and its size, valid for 15 minutes. */
+            uploadUrl?: string | null;
+            /** @description The receipt's key: the submit carries it in PACMS.Business.DTO.Storefront.Warranty.WarrantyRegistrationByKeyDTO.ReceiptKey. */
+            receiptKey?: string | null;
+        };
+        /** @description The receipt a person picked: its type and size, as the browser reads them from the file. */
+        WarrantyReceiptUploadRequestDTO: {
+            /** @description The file's type: image/jpeg, image/png, image/webp or application/pdf. The PUT sends the same type. */
+            contentType: string;
+            /**
+             * Format: int64
+             * @description The file's size in bytes, at most 10 MB. The PUT sends exactly this many bytes.
+             */
+            size?: number;
+        };
+        /**
+         * @description The submit from the browser, with the key of the receipt it uploaded at pick time
+         *     (PACMS.Business.DTO.Storefront.Warranty.WarrantyReceiptUploadDTO).
+         */
+        WarrantyRegistrationByKeyDTO: {
+            /** Format: email */
+            email: string;
+            firstName: string;
+            lastName: string;
+            phoneNumber: string;
+            productSlug: string;
+            serialNumber: string;
+            /** Format: date-time */
+            purchaseDate: string;
+            dealerName?: string | null;
+            /** Format: int32 */
+            brandId?: number | null;
+            /** @description Alternative to BrandId for presentational websites that don't have access to brand IDs. */
+            brandSlug?: string | null;
+            companyPib?: string | null;
+            /** @description The key the upload link answered (PACMS.Business.DTO.Storefront.Warranty.WarrantyReceiptUploadDTO.ReceiptKey). */
+            receiptKey: string;
+            /**
+             * Format: uuid
+             * @description The form's own id, the same on each submit of one form: a second submit with it saves nothing, queues no
+             *     second mail, and answers as the first did. It also names the receipt's stored key. A request without it is
+             *     refused with 400.
+             */
+            formId: string;
         };
         WarrantyRegistrationResultDTO: {
             message?: string | null;
