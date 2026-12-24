@@ -1,0 +1,39 @@
+diff --git a/.github/workflows/test.yml b/.github/workflows/test.yml
+index af107e6..880559f 100644
+--- a/.github/workflows/test.yml
++++ b/.github/workflows/test.yml
+@@ -1,8 +1,9 @@
+ name: Test
+ 
+ on:
+-  # Only the integration tests run on a push to main, as a watcher. The Merge queue runs lint and
+-  # unit on the merged tree before the push (.pre-push-checks.json; pacms-workspace#5469).
++  # Only the integration tests run on a push to main and nightly, as a watcher. The Merge queue runs
++  # lint and unit on the merged tree before the push, and the Tip watch runs them on main's tip each
++  # night (.pre-push-checks.json; umbrella ADR 0377 decision 4; pacms-workspace#5469, #5473).
+   push:
+     branches: [main]
+   pull_request:
+@@ -37,8 +38,9 @@ jobs:
+     # `checks` of stridon's row in the umbrella's scripts/deploy-watch/batch-repos.mjs): a rename
+     # here is a rename there too.
+     name: Lint
+-    # Not on a push to main: the Merge queue ran it on the merged tree (pacms-workspace#5469).
+-    if: github.event_name != 'push'
++    # Only on a pull request: the Merge queue runs it on the merged tree before the push, and the Tip
++    # watch on main's tip each night (pacms-workspace#5469, #5473).
++    if: github.event_name == 'pull_request'
+     runs-on: ubuntu-24.04
+     steps:
+       - uses: actions/checkout@v4
+@@ -55,8 +57,8 @@ jobs:
+   unit:
+     # The Merge queue reads this check by name, like `Lint`.
+     name: Unit tests
+-    # Not on a push to main, as `Lint`.
+-    if: github.event_name != 'push'
++    # Only on a pull request, as `Lint`.
++    if: github.event_name == 'pull_request'
+     runs-on: ubuntu-24.04
+     steps:
+       - uses: actions/checkout@v4
