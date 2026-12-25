@@ -7126,8 +7126,7 @@ export interface components {
             /**
              * @description The Checkout draft for the checkout prefill: what the customer typed in the checkout
              *                 (Cart.FullName and siblings). The Checkout draft save writes it. The storefront reads it
-             *                 after a recovery-link fold or a plain return. A non-null CompanyPib IS the company-order flag. Render-only, so no
-             *                 [StringLength] (`InboundDtoStringBoundsTests`).
+             *                 after a recovery-link fold or a plain return. Render-only, so no [StringLength] (`InboundDtoStringBoundsTests`).
              */
             email?: string | null;
             fullName?: string | null;
@@ -7136,6 +7135,12 @@ export interface components {
             shippingCity?: string | null;
             customerNote?: string | null;
             companyPib?: string | null;
+            /**
+             * @description The buyer's saved choice: `false` for "Fizičko lice", `true` for "Firma", null when the buyer
+             *     never chose. Read it so: a saved choice wins; with no saved choice, a `companyPib` still means "Firma".
+             *     A saved "Fizičko lice" also wins over a linked firm's PIB.
+             */
+            isCompanyOrder?: boolean | null;
             /**
              * Format: double
              * @description Final customer-facing total (post discount). The single number to display and charge.
@@ -7371,8 +7376,14 @@ export interface components {
             /** @description The postal code of that place. It reprices the cart's zone tiers. Send it together with `shippingCity`. */
             shippingPostalCode?: string | null;
             customerNote?: string | null;
-            /** @description The company's PIB, 9 digits. A cart with a PIB is a company order; an empty PIB clears it. */
+            /** @description The company's PIB, 9 digits. An empty PIB clears it. The buyer's choice is `isCompanyOrder`. */
             companyPib?: string | null;
+            /**
+             * @description The buyer's choice: `false` for "Fizičko lice", `true` for "Firma". Send it when the buyer picks
+             *     one. Left out (null), the saved choice stays; no save clears it. The cart read gives it back as
+             *     `isCompanyOrder`.
+             */
+            isCompanyOrder?: boolean | null;
             /**
              * Format: int32
              * @description Courier or in-store pickup (PACMS.Business.Enums.DeliveryMethodCodes). It reprices the cart.
@@ -8645,6 +8656,15 @@ export interface components {
              */
             attributeFacets: components["schemas"]["StorefrontAttributeFacetDTO"][];
         };
+        /**
+         * @description The Company whose Company buyer the account is: its name in PACMS and its PIB. The RS checkout fills the PIB from it and shows
+         *     "<name> · vaš nalog firme" under the PIB, with no call to the NBS register (umbrella ADR 0416 decision 8).
+         *     Render-only response DTO: [Required] only, no StringLength (nothing validates it outbound).
+         */
+        StorefrontProfileCompanyDTO: {
+            name: string;
+            pib: string;
+        };
         /** @description A record's id in ReadyCMS, the old store system, with the slug it has in PACMS today. */
         StorefrontReadyCmsSlugDTO: {
             /** Format: int32 */
@@ -8908,6 +8928,7 @@ export interface components {
             hasOptedOutOfReviewEmails?: boolean;
             /** Format: double */
             loyaltyBalance: number;
+            company?: components["schemas"]["StorefrontProfileCompanyDTO"];
         };
         StorefrontWarehouseAvailabilityDTO: {
             name: string;
@@ -9053,6 +9074,12 @@ export interface components {
             /** Format: int64 */
             referredByUserId?: number | null;
             referredByUserDisplayName?: string | null;
+            /**
+             * Format: int32
+             * @description The firm whose Company buyer the account is (umbrella ADR 0416 decision 3): null for an account no person linked. An account belongs to at most one Company. Only the Company buyer link's apply writes it (`CompanyBuyerPlans`), so neither the admin's nor the profile's save of a user changes it.
+             */
+            companyId?: number | null;
+            companyDisplayName?: string | null;
         };
         VerificationTokenRequestDTO: {
             verificationCode: string;
