@@ -35,7 +35,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -91,7 +91,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -143,7 +143,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -195,7 +195,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -247,7 +247,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -291,7 +291,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -337,7 +337,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -387,7 +387,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -432,7 +432,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -476,7 +476,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -520,7 +520,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -570,7 +570,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -618,7 +618,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -662,7 +662,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -708,7 +708,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -754,7 +754,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -808,7 +808,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -848,7 +848,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -902,7 +902,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -951,7 +951,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -999,7 +999,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1017,6 +1017,252 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/LiveCampaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The campaigns with a live run, for `/akcije`, by their sort order. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontCampaignCardDTO"][];
+                        "application/json": components["schemas"]["StorefrontCampaignCardDTO"][];
+                        "text/json": components["schemas"]["StorefrontCampaignCardDTO"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/CampaignBySlug": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A campaign's page: its live run and Offers, or, when no run lives, its ended state with the live campaigns. Not found for no
+         *     campaign at slug, and for one whose runs have not started.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    slug?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontCampaignPageDTO"];
+                        "application/json": components["schemas"]["StorefrontCampaignPageDTO"];
+                        "text/json": components["schemas"]["StorefrontCampaignPageDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/OfferBySlug": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An Offer's page header. When its `Ended` is true, the storefront answers 302 to its campaign. Not found for no such Offer
+         *     in a started run of the campaign.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    campaignSlug?: string;
+                    offerSlug?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontOfferPageDTO"];
+                        "application/json": components["schemas"]["StorefrontOfferPageDTO"];
+                        "text/json": components["schemas"]["StorefrontOfferPageDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/CampaignContent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The live runs' top strip lines and home slider banners, and the brand taglines of their Offers. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontCampaignContentDTO"];
+                        "application/json": components["schemas"]["StorefrontCampaignContentDTO"];
+                        "text/json": components["schemas"]["StorefrontCampaignContentDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/RetiredCampaignTags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Each retired campaign tag's slug and the campaign it became, for the 301 from the tag's old address. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontRetiredCampaignTagDTO"][];
+                        "application/json": components["schemas"]["StorefrontRetiredCampaignTagDTO"][];
+                        "text/json": components["schemas"]["StorefrontRetiredCampaignTagDTO"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1047,7 +1293,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1091,7 +1337,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1115,111 +1361,6 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/Storefront/SetShippingPostalCode": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Stores the checkout's picked place postal code as cart pricing context (cart state,
-         *     like SetDeliveryMethod) and returns the re-priced cart — zone-eligible bulky tiers
-         *     price to 0 for free-delivery-zone addresses. Null/empty clears the context.
-         */
-        post: {
-            parameters: {
-                query?: {
-                    shippingPostalCode?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Success */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["StorefrontCartDTO"];
-                        "application/json": components["schemas"]["StorefrontCartDTO"];
-                        "text/json": components["schemas"]["StorefrontCartDTO"];
-                    };
-                };
-                /** @description Error */
-                default: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiErrorDTO"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/Storefront/SetCartEmail": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Stores the checkout's typed email as cart state (SetShippingPostalCode's sibling) — the
-         *     abandoned-cart sequence's recipient key for guest carts. Fired on field blur, so it
-         *     returns nothing: an email reprices nothing, and the caller is fire-and-forget.
-         *     Rate-limited per caller key (Strict): an anonymous endpoint that writes a PII field is an
-         *     email-injection surface — the per-address send cap in AbandonedCartService is the
-         *     deeper bound, this just makes bulk spraying expensive.
-         */
-        post: {
-            parameters: {
-                query?: {
-                    email?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Success */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Error */
-                default: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ApiErrorDTO"];
-                    };
-                };
-            };
-        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1255,7 +1396,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1302,7 +1443,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1361,7 +1502,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1410,7 +1551,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1459,7 +1600,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1506,7 +1647,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1555,7 +1696,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1610,7 +1751,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1658,7 +1799,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1705,7 +1846,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1751,7 +1892,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1800,7 +1941,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1849,7 +1990,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1899,7 +2040,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1948,7 +2089,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2007,7 +2148,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2057,7 +2198,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2109,7 +2250,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2157,7 +2298,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2203,7 +2344,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2250,7 +2391,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2300,7 +2441,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2348,7 +2489,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2397,7 +2538,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2448,7 +2589,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2499,7 +2640,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2540,7 +2681,7 @@ export interface paths {
          * The company the NBS registry names for a PIB, for the checkout's line under the PIB field.
          *     Every failure answers no company. The answer is kept by PIB, and PlaceOrder writes the company's name
          *     from it (PACMS.Business.Services.DomainServices.CompanyRegistryLookup).
-         *     It has the Strict limit per caller key, as SetCartEmail has. Each ask the cache misses scrapes a public NBS page.
+         *     It has the Strict limit per caller key. Each ask the cache misses scrapes a public NBS page.
          */
         get: {
             parameters: {
@@ -2553,7 +2694,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2607,7 +2748,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2664,7 +2805,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2733,7 +2874,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2777,7 +2918,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2823,7 +2964,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2869,7 +3010,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2920,7 +3061,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2966,7 +3107,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3012,7 +3153,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3060,7 +3201,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3115,7 +3256,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3164,7 +3305,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3213,7 +3354,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3259,7 +3400,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3301,7 +3442,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3350,7 +3491,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3396,7 +3537,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3446,7 +3587,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3490,7 +3631,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3526,7 +3667,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3573,7 +3714,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3622,7 +3763,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3670,7 +3811,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3730,7 +3871,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3739,6 +3880,65 @@ export interface paths {
                         "text/plain": components["schemas"]["StorefrontOrderDTO"];
                         "application/json": components["schemas"]["StorefrontOrderDTO"];
                         "text/json": components["schemas"]["StorefrontOrderDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/OrderIpsQr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The order's IPS QR as a PNG, while its Payment details are sent and wait for its payment. A 404 for every other
+         *     order and every token but the order's. The mails and the pages show this one image, since most mail clients block
+         *     a data: image (pa-cms ADR 0265 decision 5).
+         * @description `OrderPaymentDetailsReader` says which orders show it. The token is checked before any database read, as on
+         *                 `OrderDetail`. Moderate, not Strict: an image proxy that loads a mail's images for its users (Gmail's) loads it
+         *                 for many customers from one address.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description The order's number, "PA-712345". */
+                    orderNumber?: string;
+                    /** @description The access token's expiry, in Unix seconds, as the order's `ipsQrUrl` gives it. */
+                    exp?: number;
+                    /** @description The access token's signature, as the order's `ipsQrUrl` gives it. */
+                    sig?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
                     };
                 };
                 /** @description Error */
@@ -3785,7 +3985,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3837,7 +4037,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3884,7 +4084,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3933,7 +4133,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -3981,7 +4181,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4031,7 +4231,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4081,7 +4281,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4140,7 +4340,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4182,7 +4382,8 @@ export interface paths {
         /**
          * The product cards of the given variants. The shopper's browser calls it for the wishlist, the browsing
          *     history and the homepage's recently viewed carousel.
-         *     <br>
+         *
+         *
          *     More than 50 ids get a 400, so no caller gets a bulk read. The wishlist, the largest caller, holds 30
          *     (pa-storefront `WISHLIST_MAX_ITEMS`). The limit is Moderate, not Strict: no id is a secret, so a call
          *     guesses nothing (`EnumerableSecretRateLimitTests`).
@@ -4202,7 +4403,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4259,7 +4460,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4305,7 +4506,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4347,18 +4548,21 @@ export interface paths {
          *     its buy box moves above a unit, so the date beside the button is the date the cart shows
          *     one click later (pa-storefront docs/adr/0010). Answers from the cart's own oracle; the
          *     storefront resolves the working-day pair itself off M:PACMS.WebAPI.Controllers.StorefrontContentController.DeliveryPromiseTable.
-         *     <br>
+         *
+         *
          *     Anonymous like the table above, and NOT output-cached: the answer turns on live stock and
          *     on other orders' open stock claims, so a cached one would be exactly the stale promise
          *     this route exists to replace. The client fetches it `no-store`.
-         *     <br>
+         *
+         *
          *     Rate-limited because a stepper is a button a customer can hold down, and because the read
          *     is a per-variant stock probe — Moderate, like M:PACMS.WebAPI.Controllers.StorefrontSearchController.Search(System.String), the other anonymous
          *     read a customer can fire off repeatedly without meaning to. Not Strict: no argument here
          *     is a secret, so a call is not a guess (`EnumerableSecretRateLimitTests`), and it
          *     exposes no new class of fact either — `GetCart` already answers the tier of a
          *     single-line basket at any quantity, so this makes that probe one call instead of two.
-         *     <br>
+         *
+         *
          *     Always 200 with a body. An unknown or unsellable variant answers a null tier rather than
          *     a 404, because the storefront reads a body as an answer and an error as a failure and
          *     falls back differently for each.
@@ -4375,7 +4579,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4421,7 +4625,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4467,7 +4671,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4513,7 +4717,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4559,7 +4763,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4568,6 +4772,58 @@ export interface paths {
                         "text/plain": string[];
                         "application/json": string[];
                         "text/json": string[];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/SlugIndex/ReadyCmsIds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Each served brand's and tag's ReadyCMS id with its slug; a row without a ReadyCMS id is left out. pa-storefront's
+         *     build reads it to turn old ReadyCMS listing addresses (`filter[manufacturer][]`, `filter[tag][]`) into
+         *     brand and tag pages with its Redirect rules table (pa-storefront#429). The name starts with `SlugIndex`, so
+         *     no browser may call it, as with its neighbours (`StorefrontGateContractTests`).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontReadyCmsSlugIndexDTO"];
+                        "application/json": components["schemas"]["StorefrontReadyCmsSlugIndexDTO"];
+                        "text/json": components["schemas"]["StorefrontReadyCmsSlugIndexDTO"];
                     };
                 };
                 /** @description Error */
@@ -4607,7 +4863,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4660,7 +4916,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4708,7 +4964,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4756,7 +5012,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4810,7 +5066,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4858,7 +5114,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4917,7 +5173,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -4965,7 +5221,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5014,7 +5270,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5067,7 +5323,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5076,6 +5332,199 @@ export interface paths {
                         "text/plain": components["schemas"]["StorefrontProductAutocompleteDTO"][];
                         "application/json": components["schemas"]["StorefrontProductAutocompleteDTO"][];
                         "text/json": components["schemas"]["StorefrontProductAutocompleteDTO"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/RankSeriesRuns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every Rank series run, the oldest first, as the archive's run files hold them: a week not collected too. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RankSeriesRunDTO"][];
+                        "application/json": components["schemas"]["RankSeriesRunDTO"][];
+                        "text/json": components["schemas"]["RankSeriesRunDTO"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/ResultPageSeriesRuns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every Result page series run, the oldest first, as the archive's run files hold them: a week not collected too. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ResultPageSeriesRunDTO"][];
+                        "application/json": components["schemas"]["ResultPageSeriesRunDTO"][];
+                        "text/json": components["schemas"]["ResultPageSeriesRunDTO"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/CitationsSeriesRuns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every Citations series run, the oldest first: its name, its start, and whether it is a week not collected.
+         *     M:PACMS.WebAPI.Controllers.StorefrontSeriesRunsController.CitationsSeriesRun(System.String,System.Threading.CancellationToken) gives one run's draws, since a run is large (`PACMS.Business.Services.Series.CitationsSeriesRuns`).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CitationsSeriesRunSummaryDTO"][];
+                        "application/json": components["schemas"]["CitationsSeriesRunSummaryDTO"][];
+                        "text/json": components["schemas"]["CitationsSeriesRunSummaryDTO"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/CitationsSeriesRun": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One Citations series run whole, as its run file of the archive held it: a week not collected too. 404 where the store holds no such run. */
+        get: {
+            parameters: {
+                query?: {
+                    runId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CitationsSeriesRunDTO"];
+                        "application/json": components["schemas"]["CitationsSeriesRunDTO"];
+                        "text/json": components["schemas"]["CitationsSeriesRunDTO"];
                     };
                 };
                 /** @description Error */
@@ -5115,7 +5564,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5164,7 +5613,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5210,7 +5659,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5256,7 +5705,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5302,7 +5751,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5348,7 +5797,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5394,7 +5843,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5403,6 +5852,56 @@ export interface paths {
                         "text/plain": components["schemas"]["SitemapEntryDTO"][];
                         "application/json": components["schemas"]["SitemapEntryDTO"][];
                         "text/json": components["schemas"]["SitemapEntryDTO"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/SitemapCampaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The campaign pages: `/akcije/<campaign>` for every campaign that has started, ended ones too, and
+         *     `/akcije/<campaign>/<offer>` only while its run lives.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SitemapCampaignEntryDTO"][];
+                        "application/json": components["schemas"]["SitemapCampaignEntryDTO"][];
+                        "text/json": components["schemas"]["SitemapCampaignEntryDTO"][];
                     };
                 };
                 /** @description Error */
@@ -5440,7 +5939,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5486,7 +5985,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5532,7 +6031,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5580,7 +6079,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5628,7 +6127,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5658,6 +6157,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/Storefront/SignWarrantyReceiptUpload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Signs a link that lets the browser PUT one warranty receipt straight to private storage, as soon as the
+         *     person picks it (umbrella ADR 0301, decision 8). It checks the receipt's type (JPEG, PNG, WebP or PDF) and size
+         *     (at most 10 MB) first, and answers 400 when either is wrong. The PUT must send that type and exactly that size.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["WarrantyReceiptUploadRequestDTO"];
+                    "text/json": components["schemas"]["WarrantyReceiptUploadRequestDTO"];
+                    "application/*+json": components["schemas"]["WarrantyReceiptUploadRequestDTO"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WarrantyReceiptUploadDTO"];
+                        "application/json": components["schemas"]["WarrantyReceiptUploadDTO"];
+                        "text/json": components["schemas"]["WarrantyReceiptUploadDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/SubmitWarrantyRegistrationByKey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Saves a warranty registration from the browser, with the key of its uploaded receipt and the form's id. A second
+         *     submit of one form id saves nothing and answers as the first did. A receipt that is not an upload of the last
+         *     day, or whose bytes are not its type, is refused with 400.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["WarrantyRegistrationByKeyDTO"];
+                    "text/json": components["schemas"]["WarrantyRegistrationByKeyDTO"];
+                    "application/*+json": components["schemas"]["WarrantyRegistrationByKeyDTO"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WarrantyRegistrationResultDTO"];
+                        "application/json": components["schemas"]["WarrantyRegistrationResultDTO"];
+                        "text/json": components["schemas"]["WarrantyRegistrationResultDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/Storefront/SubmitWarrantyRegistration": {
         parameters: {
             query?: never;
@@ -5677,6 +6290,14 @@ export interface paths {
             requestBody?: {
                 content: {
                     "multipart/form-data": {
+                        /** Format: binary */
+                        ReceiptImage: string;
+                        /**
+                         * Format: uuid
+                         * @description Optional. The form's own id, the same on each submit of one form: a second submit with it saves nothing,
+                         *     queues no second mail, and answers as the first did.
+                         */
+                        FormId?: string;
                         /** Format: email */
                         Email: string;
                         FirstName: string;
@@ -5686,25 +6307,17 @@ export interface paths {
                         SerialNumber: string;
                         /** Format: date-time */
                         PurchaseDate: string;
-                        /** Format: binary */
-                        ReceiptImage: string;
                         DealerName?: string;
                         /** Format: int32 */
                         BrandId?: number;
                         /** @description Alternative to BrandId for presentational websites that don't have access to brand IDs. */
                         BrandSlug?: string;
                         CompanyPib?: string;
-                        /**
-                         * Format: uuid
-                         * @description Optional. The form's own id, the same on each submit of one form: a second submit with it saves nothing,
-                         *     queues no second mail, and answers as the first did.
-                         */
-                        FormId?: string;
                     };
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5755,7 +6368,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5802,7 +6415,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5857,7 +6470,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5905,7 +6518,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5950,7 +6563,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -5992,7 +6605,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -6032,7 +6645,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -6079,7 +6692,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Success */
+                /** @description OK */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -6122,7 +6735,7 @@ export interface components {
             exception?: string | null;
             errorCode?: string | null;
             fieldErrors?: {
-                [key: string]: string[] | null;
+                [key: string]: string[];
             } | null;
             traceId?: string | null;
         };
@@ -6176,6 +6789,89 @@ export interface components {
         CategoryBreadcrumbDTO: {
             name: string;
             path: string;
+        };
+        /**
+         * @description One question asked once of one engine. A missing draw has PACMS.Business.DTO.Series.CitationsSeriesDrawDTO.Missing, its PACMS.Business.DTO.Series.CitationsSeriesDrawDTO.Error and no answer. An
+         *     answered draw whose PACMS.Business.DTO.Series.CitationsSeriesDrawDTO.Answer is null is a Google page without an AI Overview.
+         */
+        CitationsSeriesDrawDTO: {
+            /** @description The question's id in the question set. */
+            question: string;
+            /** @description The engine's key among the run's engines. */
+            engine: string;
+            /** Format: int32 */
+            draw?: number;
+            /** @description DataForSEO's id of the task; null on a draw never posted. */
+            taskId?: string | null;
+            /** Format: double */
+            cost?: number;
+            /**
+             * @description The answer as DataForSEO sent it, a JSON object in the run file's shape (umbrella `scripts/citations-series/answer.mjs` →
+             *     `SHAPES`). JSON `null` on a Google page without an AI Overview, and absent on a missing draw, as the run files
+             *     write them.
+             */
+            answer?: unknown;
+            missing?: boolean;
+            error?: string | null;
+        };
+        /** @description One engine a run asked, and how: where, in which language, on which device, as a run file names it. */
+        CitationsSeriesEngineDTO: {
+            /** @description `chatgpt`, `gemini`, `ai-overview` or `ai-mode`. */
+            key: string;
+            name: string;
+            /** @description How its answer reads: `scraper` or `overview`. */
+            shape: string;
+            endpoint: string;
+            /** Format: int32 */
+            location_code?: number;
+            language_code: string;
+            device?: string | null;
+            load_async_ai_overview?: boolean | null;
+        };
+        /**
+         * @description One Citations series run in the shape of a run file of the archive branch `citations-series/runs` (umbrella
+         *     `scripts/citations-series/series.mjs` → `collectRun` wrote them): the import takes it, and the read gives it back,
+         *     so a reader that read the branch reads the store with the same code. A week not collected has PACMS.Business.DTO.Series.CitationsSeriesRunDTO.NotCollected,
+         *     its PACMS.Business.DTO.Series.CitationsSeriesRunDTO.Reason, no engines and no draws.
+         */
+        CitationsSeriesRunDTO: {
+            /** @description The run's start to the minute in UTC: `2026-12-16T0347Z`. */
+            runId: string;
+            /** Format: date-time */
+            collectedAt: string;
+            /** @description The engines the run asked, in the order it asked them; empty on a week not collected. */
+            engines?: components["schemas"]["CitationsSeriesEngineDTO"][] | null;
+            /**
+             * Format: int32
+             * @description How many times the run asked each question of each engine.
+             */
+            drawsPerQuestion?: number;
+            /**
+             * Format: int32
+             * @description How many questions the run asked.
+             */
+            questions?: number;
+            /**
+             * Format: double
+             * @description What DataForSEO charged for the run, in USD.
+             */
+            cost?: number;
+            /** @description Where DataForSEO refused the account for the whole of the client's wait; null on a run with no refusal. */
+            refusal?: string | null;
+            notCollected?: boolean;
+            /** @description „nije prikupljeno: nema kredita“ on a week not collected. */
+            note?: string | null;
+            /** @description Why DataForSEO could not pay the week, as the Spend gate says it. */
+            reason?: string | null;
+            /** @description Every draw, by engine, then question, then draw, as the run asked them: 2.000 in a run of 100 questions. */
+            draws?: components["schemas"]["CitationsSeriesDrawDTO"][] | null;
+        };
+        /** @description One run in the list of runs: its name, its start, and whether it is a week not collected. The read of one run gives its draws. */
+        CitationsSeriesRunSummaryDTO: {
+            runId?: string | null;
+            /** Format: date-time */
+            collectedAt?: string;
+            notCollected?: boolean;
         };
         /** @description A visitor's message from a site's contact form, which the backend mails to the site's inbox. */
         ContactMessageDTO: {
@@ -6270,9 +6966,159 @@ export interface components {
             /** @description The site's host, one of the market's form sites: "prodavnicaalata.rs", "dcksrbija.rs", "sgtools.rs" or "stridon.rs". */
             site?: string | null;
         };
+        /** @description One term of one run. A missing term has PACMS.Business.DTO.Series.RankSeriesRowDTO.Missing, its PACMS.Business.DTO.Series.RankSeriesRowDTO.Error and no positions. */
+        RankSeriesRowDTO: {
+            term: string;
+            /** @description `target`, `earner` or `control`. */
+            role: string;
+            slug?: string | null;
+            /**
+             * Format: int32
+             * @description Our best organic place, or 101 when we are not in the top 100; null on a missing term.
+             */
+            position?: number | null;
+            url?: string | null;
+            title?: string | null;
+            /** Format: int32 */
+            gamaPosition?: number | null;
+            gamaUrl?: string | null;
+            /** Format: int32 */
+            organicResults?: number | null;
+            /** Format: double */
+            cost?: number;
+            missing?: boolean;
+            error?: string | null;
+        };
+        /**
+         * @description One Rank series run in the shape of a run file of the archive branch `rank-series/runs` (umbrella
+         *     `scripts/rank-series/collect.mjs` wrote them): the import takes it, and the read gives it back, so a reader that read
+         *     the branch reads the store with the same code. A week not collected has PACMS.Business.DTO.Series.RankSeriesRunDTO.NotCollected, its
+         *     PACMS.Business.DTO.Series.RankSeriesRunDTO.Reason and no rows.
+         */
+        RankSeriesRunDTO: {
+            /** @description The run's start to the minute in UTC: `2026-12-08T0521Z`. */
+            runId: string;
+            /** Format: date-time */
+            collectedAt: string;
+            serp?: components["schemas"]["RankSeriesSerpDTO"];
+            /**
+             * Format: double
+             * @description What DataForSEO charged for the run, in USD.
+             */
+            cost?: number;
+            notCollected?: boolean;
+            /** @description „nije prikupljeno: nema kredita“ on a week not collected. */
+            note?: string | null;
+            /** @description Why DataForSEO could not pay the week, as the Spend gate says it. */
+            reason?: string | null;
+            /** @description One row for each term, in the term set's order. */
+            rows?: components["schemas"]["RankSeriesRowDTO"][] | null;
+        };
+        /** @description The question a run asked of DataForSEO, as a run file names it. */
+        RankSeriesSerpDTO: {
+            endpoint: string;
+            /** Format: int32 */
+            location_code?: number;
+            language_code: string;
+            device: string;
+            /** Format: int32 */
+            depth?: number;
+        };
         RefreshTokenRequestDTO: {
             refreshToken?: string | null;
             browserId?: string | null;
+        };
+        /** @description A page's AI Overview: its absolute place, the pages it cites, and whether it cites us. */
+        ResultPageSeriesAiOverviewDTO: {
+            /** Format: int32 */
+            place?: number | null;
+            cited?: components["schemas"]["ResultPageSeriesCitationDTO"][] | null;
+            citesUs?: boolean;
+        };
+        /** @description A page an AI Overview cites: its site (null when Google hides the URL in a goto link), and Google's name for the source. */
+        ResultPageSeriesCitationDTO: {
+            site?: string | null;
+            source?: string | null;
+        };
+        /** @description One result of another kind than organic: `images`, `ai_overview`, `people_also_ask`, at its absolute place. */
+        ResultPageSeriesLayoutDTO: {
+            type: string;
+            /** Format: int32 */
+            place?: number | null;
+        };
+        /** @description One organic place: its place among organic results, among every kind of result, its site, and its path (null behind a goto link). */
+        ResultPageSeriesPlaceDTO: {
+            /** Format: int32 */
+            place?: number;
+            /** Format: int32 */
+            absolutePlace?: number | null;
+            /** @description The site without its `www.`; empty when a social post names none. */
+            site?: string | null;
+            path?: string | null;
+        };
+        /** @description The question a run asked of DataForSEO, and how many organic places it kept, as a run file names it. */
+        ResultPageSeriesQuestionDTO: {
+            endpoint: string;
+            /** Format: int32 */
+            location_code?: number;
+            language_code: string;
+            device: string;
+            /** Format: int32 */
+            depth?: number;
+            load_async_ai_overview?: boolean;
+            /** Format: int32 */
+            places?: number;
+        };
+        /** @description One term of one run. A missing term has PACMS.Business.DTO.Series.ResultPageSeriesRowDTO.Missing, its PACMS.Business.DTO.Series.ResultPageSeriesRowDTO.Error and no page. */
+        ResultPageSeriesRowDTO: {
+            term: string;
+            /** @description The slug of the category the term is a head term of. */
+            category: string;
+            /** Format: double */
+            cost?: number;
+            missing?: boolean;
+            /** Format: int32 */
+            organicResults?: number | null;
+            /**
+             * Format: int32
+             * @description Our best organic place, or 101 when we are not in the top 20; null on a missing term.
+             */
+            position?: number | null;
+            url?: string | null;
+            title?: string | null;
+            /** @description Organic places 1 to 20. */
+            organic?: components["schemas"]["ResultPageSeriesPlaceDTO"][] | null;
+            /** Format: int32 */
+            firstOrganicPlace?: number | null;
+            /** @description Every other kind of result at its absolute place. */
+            layout?: components["schemas"]["ResultPageSeriesLayoutDTO"][] | null;
+            aiOverview?: components["schemas"]["ResultPageSeriesAiOverviewDTO"];
+            error?: string | null;
+        };
+        /**
+         * @description One Result page series run in the shape of a run file of the archive branch `result-page-series/runs` (umbrella
+         *     `scripts/result-page-series/series.mjs` wrote them; its header gives the shape): the import takes it, and the read
+         *     gives it back, so a reader that read the branch reads the store with the same code. A week not collected has
+         *     PACMS.Business.DTO.Series.ResultPageSeriesRunDTO.NotCollected, its PACMS.Business.DTO.Series.ResultPageSeriesRunDTO.Reason and no rows.
+         */
+        ResultPageSeriesRunDTO: {
+            /** @description The run's start to the minute in UTC: `2026-12-08T0550Z`. */
+            runId: string;
+            /** Format: date-time */
+            collectedAt: string;
+            question?: components["schemas"]["ResultPageSeriesQuestionDTO"];
+            /**
+             * Format: double
+             * @description What DataForSEO charged for the run, in USD.
+             */
+            cost?: number;
+            notCollected?: boolean;
+            /** @description „nije prikupljeno: nema kredita“ on a week not collected. */
+            note?: string | null;
+            /** @description Why DataForSEO could not pay the week, as the Spend gate says it. */
+            reason?: string | null;
+            /** @description One row for each term, in the term set's order. */
+            rows?: components["schemas"]["ResultPageSeriesRowDTO"][] | null;
         };
         SearchResultItem: {
             type: string;
@@ -6296,6 +7142,14 @@ export interface components {
         SitemapBrandCategoryEntryDTO: {
             brandSlug: string;
             categorySlug: string;
+        };
+        /**
+         * @description A campaign address in the sitemap: `/akcije/<CampaignSlug>`, or `/akcije/<CampaignSlug>/<OfferSlug>` when
+         *     PACMS.Business.DTO.Storefront.Campaigns.SitemapCampaignEntryDTO.OfferSlug is set. It holds no date: a sitemap sends no row-touch stamp as its lastmod.
+         */
+        SitemapCampaignEntryDTO: {
+            campaignSlug: string;
+            offerSlug?: string | null;
         };
         /**
          * @description A product's sitemap entry by brand, or a tag's sitemap entry: its slug alone, for the reason of
@@ -6348,7 +7202,8 @@ export interface components {
         /**
          * @description One attribute facet on a listing response: the group the panel renders under <i>Filteri</i>, after
          *     Kategorije, Brend and Cena, in the listing category's effective order.
-         *     <br>
+         *
+         *
          *     A RESPONSE-FIELD WIDENING (backend-first, CLAUDE.md multi-repo rules): a consumer that has not deployed
          *     yet sees no field, and a consumer on an older backend must read a missing collection as "no facets",
          *     never as an error.
@@ -6403,7 +7258,8 @@ export interface components {
          *     ticked. Reaches the backend from one `atr-<code>` query parameter per attribute
          *     (workspace docs/adr/0007-attribute-filter-urls-carry-the-dictionary-code-under-an-atr-prefix.md), so the
          *     storefront forwards every `atr-` parameter it sees without knowing the filters.
-         *     <br>
+         *
+         *
          *     An unknown code and an unknown value are IGNORED, never an error: a shared link naming an attribute the
          *     category no longer carries must still render the listing.
          */
@@ -6541,6 +7397,104 @@ export interface components {
              */
             productCount: number;
         };
+        /** @description A live run's home slider banner, which links to its campaign. */
+        StorefrontCampaignBannerDTO: {
+            campaignName: string;
+            campaignSlug: string;
+            imageUrl: string;
+        };
+        /** @description A brand's page line from a live Offer, which links to the Offer. */
+        StorefrontCampaignBrandTaglineDTO: {
+            brandSlug: string;
+            tagline: string;
+            campaignSlug: string;
+            offerSlug: string;
+        };
+        /**
+         * @description A live <b>Campaign</b>'s card on `/akcije` (umbrella `glossary/discounts-and-promotions.md`), with the dates of its live
+         *     <b>Campaign run</b>.
+         */
+        StorefrontCampaignCardDTO: {
+            name: string;
+            /** @description Its address segment: `/akcije/<Slug>`. */
+            slug: string;
+            /** @description The live run's card image; null when it has none. */
+            cardImageUrl?: string | null;
+            /**
+             * Format: date-time
+             * @description When the live run started, in UTC.
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description When the live run ends, in UTC; null for a run with no end.
+             */
+            endsAt?: string | null;
+            /** @description The live run lasts until its members sell out (`Traje do isteka zaliha`). */
+            untilSoldOut: boolean;
+        };
+        /**
+         * @description What the live campaigns add to every page: their top strip lines, their home slider banners and their brand taglines, each
+         *     only while its run lives.
+         */
+        StorefrontCampaignContentDTO: {
+            /** @description One line per live run that has one, by the campaigns' order. */
+            topStrips: components["schemas"]["StorefrontCampaignStripDTO"][];
+            /** @description One banner per live run that has one, by the campaigns' order. */
+            sliderBanners: components["schemas"]["StorefrontCampaignBannerDTO"][];
+            /** @description One tagline per brand, from the newest live Offer that gives that brand one. */
+            brandTaglines: components["schemas"]["StorefrontCampaignBrandTaglineDTO"][];
+        };
+        /** @description An ended <b>Campaign</b>: when its last run ended, and the campaigns that run now. */
+        StorefrontCampaignEndedDTO: {
+            /**
+             * Format: date-time
+             * @description When the last run ended, in UTC (`Crni novembar je završen 30. 11. 2026.`).
+             */
+            endedAt: string;
+            /** @description The live campaigns' cards, as `/akcije` lists them. */
+            liveCampaigns: components["schemas"]["StorefrontCampaignCardDTO"][];
+        };
+        /**
+         * @description A <b>Campaign</b>'s page, `/akcije/<Slug>`: its live run with its Offers, or, when no run lives, PACMS.Business.DTO.Storefront.Campaigns.StorefrontCampaignPageDTO.Ended.
+         *     Exactly one of PACMS.Business.DTO.Storefront.Campaigns.StorefrontCampaignPageDTO.Run and PACMS.Business.DTO.Storefront.Campaigns.StorefrontCampaignPageDTO.Ended is set.
+         */
+        StorefrontCampaignPageDTO: {
+            name: string;
+            slug: string;
+            run?: components["schemas"]["StorefrontCampaignRunDTO"];
+            ended?: components["schemas"]["StorefrontCampaignEndedDTO"];
+        };
+        /** @description A live <b>Campaign run</b> as its campaign's page shows it. */
+        StorefrontCampaignRunDTO: {
+            /**
+             * Format: date-time
+             * @description In UTC.
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description In UTC; null for a run with no end.
+             */
+            endsAt?: string | null;
+            untilSoldOut: boolean;
+            /** @description The top strip's line while the run lives. */
+            topStripLine?: string | null;
+            /** @description The home slider's banner while the run lives. */
+            sliderBannerImageUrl?: string | null;
+            /** @description The run's Offers as cards, in the order they were made. */
+            offers: components["schemas"]["StorefrontOfferCardDTO"][];
+        };
+        /** @description A live run's top strip line, which links to its campaign. */
+        StorefrontCampaignStripDTO: {
+            campaignSlug: string;
+            line: string;
+            /**
+             * Format: date-time
+             * @description In UTC; null for a run with no end.
+             */
+            endsAt?: string | null;
+        };
         /**
          * @description A variant as PACMS.Business.DTO.Storefront.Product.StorefrontProductCardWithVariantsDTO carries it: its id and its price. The wishlist
          *     drops an id that no variant answers, and shows a price drop.
@@ -6568,17 +7522,13 @@ export interface components {
             /**
              * @description Cart-owned zone-pricing context: the checkout's last picked place postal code
              *                 (see Cart.ShippingPostalCode). Render-only echo so the checkout can skip a no-op
-             *                 SetShippingPostalCode when the picked value already matches.
+             *                 Checkout draft save when the picked value already matches.
              */
             shippingPostalCode?: string | null;
             /**
-             * @description Contact snapshot for the checkout prefill: what the customer typed before a card
-             *                 payment was declined (Cart.FullName and siblings, stamped by OrderIntake's card branch).
-             *                 The storefront reads it after a recovery-link fold or a plain return. FullName through
-             *                 CompanyPib are absent until a card order stamped them or a recovery link folded them in;
-             *                 Email also comes from the checkout's blur capture (SetCartEmail), so it alone is not a
-             *                 snapshot. A non-null CompanyPib IS the company-order flag. Render-only, so no
-             *                 [StringLength] (`InboundDtoStringBoundsTests`).
+             * @description The Checkout draft for the checkout prefill: what the customer typed in the checkout
+             *                 (Cart.FullName and siblings). The Checkout draft save writes it. The storefront reads it
+             *                 after a recovery-link fold or a plain return. Render-only, so no [StringLength] (`InboundDtoStringBoundsTests`).
              */
             email?: string | null;
             fullName?: string | null;
@@ -6587,6 +7537,24 @@ export interface components {
             shippingCity?: string | null;
             customerNote?: string | null;
             companyPib?: string | null;
+            /**
+             * @description The buyer's saved choice: `false` for "Fizičko lice", `true` for "Firma", null when the buyer
+             *     never chose. Read it so: a saved choice wins; with no saved choice, a `companyPib` still means "Firma".
+             *     A saved "Fizičko lice" also wins over a linked firm's PIB.
+             */
+            isCompanyOrder?: boolean | null;
+            /**
+             * @description The lines the cart derived from the live Offers (umbrella ADR 0280): gifts, and the free pieces of each 1+1 line. The
+             *     submit echoes them as its `SeenDerivedLines`. PACMS.Business.DTO.Storefront.Checkout.StorefrontCartDTO.Subtotal holds none of them.
+             *     The cart always sends it. It is not `[Required]`: the storefront builds a cart of its own (its empty cart),
+             *     and a required field breaks that build until it sets the field (umbrella ADR 0299 decision 4, add before move).
+             */
+            derivedLines?: components["schemas"]["StorefrontCartDerivedLineDTO"][] | null;
+            /**
+             * @description Each live gift over a cart amount the cart holds members of, with what is still missing for its next gift. Not
+             *     `[Required]`, for the reason PACMS.Business.DTO.Storefront.Checkout.StorefrontCartDTO.DerivedLines gives.
+             */
+            offerAmounts?: components["schemas"]["StorefrontCartOfferAmountDTO"][] | null;
             /**
              * Format: double
              * @description Final customer-facing total (post discount). The single number to display and charge.
@@ -6623,6 +7591,47 @@ export interface components {
              *     fold, and for a source cart a sign-in merged away (CartService.RecoverCart says why).
              */
             deadRecoveryLink?: string | null;
+        };
+        /**
+         * @description A line the cart derived from a live Offer (umbrella ADR 0280; `Services.Campaigns.CartOffers`): a gift, or the free
+         *     pieces of a 1+1 line. It has no quantity control, and costs nothing: its full price with a 100% gift discount. The
+         *     server derives it at every cart change; the browser never sends one.
+         */
+        StorefrontCartDerivedLineDTO: {
+            /** @description `gift` or `freepiece`. A `freepiece` line belongs to the cart line of the same variant. */
+            kind: string;
+            /** Format: int32 */
+            offerId: number;
+            offerName: string;
+            /** Format: int64 */
+            productVariantId: number;
+            /** Format: int32 */
+            quantity: number;
+            /**
+             * Format: int32
+             * @description The pieces the Offer gives; above PACMS.Business.DTO.Storefront.Checkout.StorefrontCartDerivedLineDTO.Quantity while fewer gifts can be ordered ("Poklona ima još 2").
+             */
+            wantedQuantity: number;
+            /**
+             * Format: double
+             * @description The full price of one piece, which the cart shows struck.
+             */
+            fullUnitPrice: number;
+            /**
+             * Format: double
+             * @description The gift discount: the line's whole full price.
+             */
+            giftDiscount: number;
+            /**
+             * Format: int64
+             * @description The paid cart line whose pieces earn it; null for a gift over a cart amount.
+             */
+            earnedByProductVariantId?: number | null;
+            productTitle: string;
+            productSlug: string;
+            sku: string;
+            brandName?: string | null;
+            imageUrl?: string | null;
         };
         StorefrontCartDiscountDTO: {
             code: string;
@@ -6727,6 +7736,28 @@ export interface components {
              */
             isBulky: boolean;
         };
+        /**
+         * @description A gift over a cart amount as the cart counts it: the Offer's members' amount after the discount code, with VAT, in whole
+         *     dinars, the gifts it earns, and what is still missing for the next ("Još 2.300 RSD Wiha alata do poklona").
+         */
+        StorefrontCartOfferAmountDTO: {
+            /** Format: int32 */
+            offerId: number;
+            offerName: string;
+            /** Format: int64 */
+            giftProductVariantId: number;
+            /**
+             * Format: double
+             * @description The amount that earns one gift.
+             */
+            amount: number;
+            /** Format: double */
+            counted: number;
+            /** Format: int32 */
+            gifts: number;
+            /** Format: double */
+            missingForNext: number;
+        };
         StorefrontCatalogBrandDTO: {
             /** Format: int32 */
             id: number;
@@ -6822,8 +7853,14 @@ export interface components {
             /** @description The postal code of that place. It reprices the cart's zone tiers. Send it together with `shippingCity`. */
             shippingPostalCode?: string | null;
             customerNote?: string | null;
-            /** @description The company's PIB, 9 digits. A cart with a PIB is a company order; an empty PIB clears it. */
+            /** @description The company's PIB, 9 digits. An empty PIB clears it. The buyer's choice is `isCompanyOrder`. */
             companyPib?: string | null;
+            /**
+             * @description The buyer's choice: `false` for "Fizičko lice", `true` for "Firma". Send it when the buyer picks
+             *     one. Left out (null), the saved choice stays; no save clears it. The cart read gives it back as
+             *     `isCompanyOrder`.
+             */
+            isCompanyOrder?: boolean | null;
             /**
              * Format: int32
              * @description Courier or in-store pickup (PACMS.Business.Enums.DeliveryMethodCodes). It reprices the cart.
@@ -6884,7 +7921,8 @@ export interface components {
          * @description The cart's delivery promise (workspace docs/plans/delivery-promise-plan.md → D3/D6):
          *     dates in the market zone as "yyyy-MM-dd" plus the working-day counts they came from, so
          *     checkout can render "od uplate" for a prepay rail without a second call.
-         *     <br>
+         *
+         *
          *     It does not say WHICH typed pair answered (a supplier's own, or the default supplier day
          *     range). Nothing renders that, and a public cart response is the wrong place to publish whose
          *     number a promise came from; that diagnosis lives per order in
@@ -6923,7 +7961,8 @@ export interface components {
          *     own. A few dozen integers in total, so every PDP carries it whole. Every tier name is the
          *     lowercase wire vocabulary mirrored in pa-storefront
          *     packages/shared/src/constants/delivery-promise.ts.
-         *     <br>PACMS.Business.DTO.Storefront.Catalog.StorefrontDeliveryPromiseTableDTO.Tiers and PACMS.Business.DTO.Storefront.Catalog.StorefrontDeliveryPromiseTableDTO.Suppliers are the `any`-slot rows and keep their
+         *
+         *     PACMS.Business.DTO.Storefront.Catalog.StorefrontDeliveryPromiseTableDTO.Tiers and PACMS.Business.DTO.Storefront.Catalog.StorefrontDeliveryPromiseTableDTO.Suppliers are the `any`-slot rows and keep their
          *     exact pre-slot shape and meaning: this contract WIDENED (2026-09-16), backend first, so a
          *     storefront that has never heard of PACMS.Business.DTO.Storefront.Catalog.StorefrontDeliveryPromiseTableDTO.Morning renders today's promise against the
          *     new backend with no dark window.
@@ -6958,13 +7997,15 @@ export interface components {
          *     this answers for the quantity the customer has actually chosen, against live stock and the
          *     open stock claims of other orders, so the date beside the button is the date the cart shows
          *     one click later.
-         *     <br>
+         *
+         *
          *     The tier and the supplier key, and nothing else. The PAIR — the working-day numbers behind
          *     "najranije … najkasnije do …" — is deliberately absent: the storefront resolves it off the
          *     promise table it already holds, so `resolveTierDayRange` and
          *     `DeliveryPromiseResolver.PairFor` stay the only two implementations of that lookup,
          *     pinned as twins by the parity fixture. An endpoint returning the pair would be a third.
-         *     <br>
+         *
+         *
          *     A null PACMS.Business.DTO.Storefront.Product.StorefrontDispatchTierDTO.DispatchTier is an ANSWER, not an absence: it says the store has nothing
          *     to promise for this line, and the page falls back to the undated delivery range. That is why
          *     the route carrying this never answers 204 or 404 — see
@@ -7072,6 +8113,72 @@ export interface components {
             /** Format: int32 */
             totalRecords?: number;
         };
+        /** @description An <b>Offer</b>'s card on its campaign's page. It names no kind (spec pacms-workspace#3585, the campaign page). */
+        StorefrontOfferCardDTO: {
+            name: string;
+            /** @description Its address segment under its campaign's: `/akcije/<campaign>/<Slug>`. */
+            slug: string;
+            cardImageUrl?: string | null;
+        };
+        /**
+         * @description One derived line that differs at submit from what the customer saw: a gift gone or fewer (PACMS.Business.DTO.Storefront.Checkout.StorefrontOfferChangeDTO.OfferEnded
+         *     false: "Poklon više nije dostupan"), an Offer ended ("Ponuda je završena"), or a line new or grown.
+         */
+        StorefrontOfferChangeDTO: {
+            kind: string;
+            /** Format: int32 */
+            offerId: number;
+            /** @description The Offer's name; null when the Offer no longer exists. */
+            offerName?: string | null;
+            /** Format: int64 */
+            productVariantId: number;
+            /** Format: int32 */
+            seenQuantity: number;
+            /** Format: int32 */
+            newQuantity: number;
+            /** @description True when the Offer no longer lives for this cart: its run ended, or its member left. */
+            offerEnded: boolean;
+        };
+        /** @description A gift Offer's gift, as the buy box names and links it. */
+        StorefrontOfferGiftDTO: {
+            /** Format: int64 */
+            productVariantId: number;
+            /** @description The gift's own product page. */
+            slug: string;
+            /** @description The gift's title without the code at its end (`GiftProductQueries.TitleWithoutCodeOf`). */
+            titleWithoutCode: string;
+        };
+        /**
+         * @description An <b>Offer</b>'s page, `/akcije/<CampaignSlug>/<Slug>`. Its products are the listing's, filtered by its campaign
+         *     and its own address. When PACMS.Business.DTO.Storefront.Campaigns.StorefrontOfferPageDTO.Ended, its run no longer lives, and the storefront answers 302 to its campaign.
+         */
+        StorefrontOfferPageDTO: {
+            name: string;
+            slug: string;
+            cardImageUrl?: string | null;
+            campaignName: string;
+            campaignSlug: string;
+            /**
+             * Format: date-time
+             * @description The run's start, in UTC.
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description The run's end, in UTC; null for a run with no end.
+             */
+            endsAt?: string | null;
+            untilSoldOut: boolean;
+            /** @description No run that holds the Offer lives now. */
+            ended: boolean;
+        };
+        /** @description An <b>Offer</b> in the listing's Ponuda facet: its name and how many of the listing's products it holds. */
+        StorefrontOfferWithCountDTO: {
+            name: string;
+            slug: string;
+            /** Format: int32 */
+            productCount: number;
+        };
         StorefrontOrderDTO: {
             /** Format: int64 */
             id: number;
@@ -7082,13 +8189,15 @@ export interface components {
              * @description Optional, and NOT because the storefront can place an order without one — its checkout
              *     still requires it. This is step 1 of retiring the placeholder address the team types
              *     into a phone order when the customer has no email.
-             *     <br>
+             *
+             *
              *     That placeholder is the shop's own mailbox, so it is not merely a false value: order
              *     access matches a guest order to an account BY EMAIL (`OrderAccessPolicy`), which
              *     makes every such order readable by anyone who signs in with it — 462 orders as of
              *     2026-08-11. The fix is for absence to be absence, which means
              *     `Order.Email` becomes nullable and those rows are cleared.
-             *     <br>
+             *
+             *
              *     Widened HERE FIRST, ahead of any of that, and deliberately while the backend still
              *     always sends a value: pa-storefront renders this field on the order-detail page, and its
              *     generated schema would otherwise call a null impossible. Splitting the widening from the
@@ -7179,7 +8288,8 @@ export interface components {
              *     Calendar dates in the market zone; absent on an unpaid prepay order and on every order
              *     placed before the promise existed. The order page shows the revised date when set, else
              *     the range.
-             *     <br>
+             *
+             *
              *     POPULATED ON A PICKUP ORDER since 2026-09-17, where it is the day the goods are ready at
              *     the chosen store rather than the day the parcel arrives (docs/adr/0010). Which sentence
              *     says it is the consumer's own choice, off PACMS.Business.DTO.Storefront.Order.StorefrontOrderDTO.DeliveryMethodId — the fields are
@@ -7197,7 +8307,8 @@ export interface components {
              *     chosen store's shelf carries dates but says no date, because the mail is the go signal
              *     and "spremno sutra" beside "dostupno odmah" would read as an invitation to come
              *     (docs/adr/0010).
-             *     <br>
+             *
+             *
              *     Null on a stamp written before the tier was recorded, and on an unstamped order. A
              *     consumer that cannot read it shows no date on that leg, which is today's behaviour.
              */
@@ -7210,7 +8321,8 @@ export interface components {
              *     za 2 do 4 radna dana od evidentiranja uplate" (pa-storefront #117); the dates above stay
              *     null until the operator records the payment, and these two go null the moment they are
              *     set (docs/adr/0004-…).
-             *     <br>
+             *
+             *
              *     Null everywhere else. Which orders qualify, and what each exclusion buys:
              *     `OrderQueries.PopulateUnstartedPromiseWindow`, the guard that decides. A consumer
              *     that has not deployed the sentence yet renders today's blank line, which is why this
@@ -7226,6 +8338,44 @@ export interface components {
              */
             googleReviewLink?: string | null;
             paymentTransaction?: components["schemas"]["StorefrontPaymentTransactionDTO"];
+            /**
+             * @description The Payment details while the order waits for its Bank transfer payment (`OrderPaymentDetailsReader` says
+             *     which orders); null for every other order, so the block leaves the page once the customer pays.
+             */
+            paymentDetails?: ({
+                /** @enum {string} */
+                state: "sent";
+                /** @enum {string} */
+                documentKind: "uplatnica" | "predracun";
+                /** @description The email the document went to. */
+                sentTo: string;
+                /** @description The rows in a bank app's order. */
+                rows: ({
+                    /** @enum {string} */
+                    kind: "recipient" | "account" | "paymentCode" | "model" | "reference" | "purpose" | "payBy";
+                    /** @description The row's label, "Primalac". */
+                    label: string;
+                    /** @description The row's value; payBy's is a date, "17.12.2026.". */
+                    value: string;
+                } | {
+                    /** @enum {string} */
+                    kind: "amount";
+                    /** @description "Iznos". */
+                    label: string;
+                    /**
+                     * Format: double
+                     * @description The order total in RSD, VAT included.
+                     */
+                    amount: number;
+                })[];
+                /** @description The order's IPS QR as a PNG, with the order's access token. */
+                ipsQrUrl: string;
+            } | {
+                /** @enum {string} */
+                state: "predracunComing";
+                /** @description The email the predračun goes to. */
+                sentTo: string;
+            }) | null;
         };
         StorefrontOrderItemDTO: {
             productTitle: string;
@@ -7322,7 +8472,8 @@ export interface components {
              * @description True when every line of the caller's active cart
              *     has warehouse stock >= the required quantity at this store — "available today".
              *     False means the daily morning transfer fulfills it (usually next working day).
-             *     <br>
+             *
+             *
              *     DELETE-AFTER-STOREFRONT-DEPLOY: superseded by PACMS.Business.DTO.Storefront.Checkout.StorefrontPickupLocationDTO.PickupPromise's tier, which
              *     answers the same question and the date question with it (docs/adr/0010). Kept for one
              *     release so the storefront can switch at its own pace; the narrowing that removes it is
@@ -7335,12 +8486,14 @@ export interface components {
          * @description When a basket can be collected at ONE store (docs/adr/0010): the day the shop can have the
          *     goods on its floor, resolved against that store's own shelf. Dates in the market zone as
          *     "yyyy-MM-dd", the spelling PACMS.Business.DTO.Storefront.Checkout.StorefrontDeliveryPromiseDTO uses.
-         *     <br>
+         *
+         *
          *     NO WORKING-DAY WINDOW, which is the one field it does not share with the courier promise:
          *     the van's leg is counted in receiving days (Saturday included), so "za N radnih dana" would
          *     be a second, wrong arithmetic — and nothing renders it, because a store picker is read with
          *     a clock and answers in dates.
-         *     <br>
+         *
+         *
          *     The TIER is what the picker renders from, not a boolean: "on shelf" means this store's own
          *     shelf and is the badge ("Dostupno odmah"), anything else is the date. It replaces
          *     PACMS.Business.DTO.Storefront.Checkout.StorefrontPickupLocationDTO.AllItemsAvailableNow, which is kept for one release
@@ -7380,6 +8533,13 @@ export interface components {
             companyPib?: string | null;
             /** Format: double */
             expectedTotal: number;
+            /**
+             * @description The derived lines the customer last saw (the cart's `DerivedLines`), the consent for the gifts and free pieces
+             *     as PACMS.Business.DTO.Storefront.Checkout.StorefrontPlaceOrderDTO.ExpectedTotal is for the money. The submit derives its own lines on the server; when they differ,
+             *     it answers `OffersChanged` and writes no order. Null from a storefront that shows no derived line yet: the
+             *     submit then asks no consent for them.
+             */
+            seenDerivedLines?: components["schemas"]["StorefrontSeenDerivedLineDTO"][] | null;
         };
         StorefrontPlaceOrderResultDTO: {
             orderNumber?: string | null;
@@ -7391,6 +8551,14 @@ export interface components {
             priceChanged: boolean;
             /** Format: double */
             newTotal?: number | null;
+            /**
+             * @description True when the derived lines of the submit differ from the ones the customer saw (`SeenDerivedLines`): NO order
+             *     was placed. The client shows PACMS.Business.DTO.Storefront.Checkout.StorefrontPlaceOrderResultDTO.OfferChanges, re-renders the fresh cart, and submits again on the
+             *     customer's confirm (umbrella ADR 0280; edge cases G6, G7, Z3).
+             */
+            offersChanged: boolean;
+            /** @description Each derived line that differs; empty unless PACMS.Business.DTO.Storefront.Checkout.StorefrontPlaceOrderResultDTO.OffersChanged. */
+            offerChanges: components["schemas"]["StorefrontOfferChangeDTO"][];
         };
         /** @description Product count for a specific price range bucket (e.g., "0-5000", "5000-10000"). */
         StorefrontPriceRangeCountDTO: {
@@ -7471,6 +8639,7 @@ export interface components {
             stickerFirstLine?: string | null;
             /** @description The sticker's second line: what earns it or what it is worth (PACMS.Business.Entities.Product.StickerSecondLine). */
             stickerSecondLine?: string | null;
+            offer?: components["schemas"]["StorefrontProductOfferDTO"];
             brandName: string;
             /**
              * @description Null when the brand has no image. See ADR 0031 (an absent image is no media row, never a
@@ -7512,7 +8681,8 @@ export interface components {
         /**
          * @description A product card with each variant's id and price, as `ProductsByVariantIds` answers it. It holds nothing
          *     else, so no caller gets a bulk read from it (pacms-workspace#1422).
-         *     <br>
+         *
+         *
          *     Its availability (PACMS.Business.DTO.Storefront.Product.StorefrontProductCardDTO.IsOrderable, PACMS.Business.DTO.Storefront.Product.StorefrontProductCardDTO.IsAooso
          *     and the order quantities) is the product's, as the product page states it. A listing's card states its default
          *     variant's.
@@ -7579,6 +8749,7 @@ export interface components {
             stickerFirstLine?: string | null;
             /** @description The sticker's second line: what earns it or what it is worth (PACMS.Business.Entities.Product.StickerSecondLine). */
             stickerSecondLine?: string | null;
+            offer?: components["schemas"]["StorefrontProductOfferDTO"];
             brandName: string;
             /**
              * @description Null when the brand has no image. See ADR 0031 (an absent image is no media row, never a
@@ -7833,6 +9004,42 @@ export interface components {
             /** Format: int32 */
             durationSeconds?: number | null;
         };
+        /**
+         * @description The live <b>Offer</b> (umbrella `glossary/discounts-and-promotions.md`) a variant shows: its sticker on the card and the
+         *     product page, its gift, and its run's end (`Services.Campaigns.ShownOffers` picks it). Added as a response-field widening
+         *     (pacms-workspace#3589): null while no live Offer holds the variant.
+         */
+        StorefrontProductOfferDTO: {
+            /**
+             * @description What it gives: `price`, `giftwitharticle`, `oneplusone` or `giftovercartamount`
+             *     (PACMS.Business.Enums.EnumWire of PACMS.Business.Enums.OfferKind).
+             */
+            kind: string;
+            name: string;
+            /** @description Its address segment: `/akcije/<CampaignSlug>/<Slug>`. */
+            slug: string;
+            campaignName: string;
+            campaignSlug: string;
+            /** @description The Offer sticker's image; null when the Offer has none. */
+            stickerImageUrl?: string | null;
+            /** @description The sticker's first line: what the buyer gets. */
+            stickerFirstLine?: string | null;
+            /** @description The sticker's second line: what earns it. */
+            stickerSecondLine?: string | null;
+            gift?: components["schemas"]["StorefrontOfferGiftDTO"];
+            /**
+             * Format: double
+             * @description The cart amount, in RSD, that earns one gift of a gift over a cart amount; null for another kind.
+             */
+            amount?: number | null;
+            /**
+             * Format: date-time
+             * @description When its run ends, in UTC (`Akcija traje do …`); null for a run with no end.
+             */
+            runEndsAt?: string | null;
+            /** @description Its run lasts until its members sell out (`do isteka zaliha`), which a null PACMS.Business.DTO.Storefront.Product.StorefrontProductOfferDTO.RunEndsAt alone cannot tell. */
+            untilSoldOut: boolean;
+        };
         StorefrontProductOptionGroupDTO: {
             /** Format: int32 */
             id: number;
@@ -7914,8 +9121,8 @@ export interface components {
             isOrderable: boolean;
             isAooso: boolean;
             /**
-             * @description Whether this variant's stock has a LIVE source of truth — today, that it is linked to
-             *     the ERP (`WingsArticleId != null`). It is the second fact behind the product page's
+             * @description Whether this variant's stock has a LIVE source of truth: it is linked to a Wings article
+             *     that Wings still has (`LiveStockSource`, pa-cms ADR 0293). It is the second fact behind the product page's
              *     two non-orderable states (umbrella ADR 0004, GLOSSARY.md → Availability): a variant with
              *     no live source is NOT ON OFFER (it returns only by an operator's decision — 0,7% a
              *     month), one with a live source is TEMPORARILY OUT OF STOCK (7,9% a month, as goods
@@ -7961,6 +9168,7 @@ export interface components {
              */
             minOrderQuantity: number;
             warehouseAvailability: components["schemas"]["StorefrontWarehouseAvailabilityDTO"][];
+            offer?: components["schemas"]["StorefrontProductOfferDTO"];
         };
         /**
          * @description A product listing request: the filters, the sort and the page of the website's product grid.
@@ -7980,6 +9188,16 @@ export interface components {
              *     widening: an older backend ignores it, which is harmless.
              */
             attributeFilters: components["schemas"]["StorefrontAttributeFilterDTO"][];
+            /**
+             * @description The campaign whose listing this is (Campaigns.Live, pacms-workspace#3589): every product with a variant in an Offer of the
+             *     campaign's live run, each once. With no live run the listing is empty. A REQUEST-FIELD widening: an older backend ignores it.
+             */
+            campaignSlug?: string | null;
+            /**
+             * @description The Offers ticked in the Ponuda facet, by their slugs; OR within the list. Read only with PACMS.Business.DTO.Storefront.Product.StorefrontProductsFilterDTO.CampaignSlug, since an
+             *     Offer's slug is unique within its run. An unknown slug narrows to nothing it names. A REQUEST-FIELD widening.
+             */
+            offerSlugs?: string[] | null;
             /**
              * Format: double
              * @description The lowest selling price to show. A product matches when its most expensive variant costs at least this much. Null means no lower bound.
@@ -8044,6 +9262,32 @@ export interface components {
              *     every candidate is under the coverage gate. Semantics: ListingFacetCounts.GetAttributeFacets.
              */
             attributeFacets: components["schemas"]["StorefrontAttributeFacetDTO"][];
+            /**
+             * @description The Ponuda facet of a campaign's listing (Campaigns.Live, pacms-workspace#3589): each Offer of the campaign's live run that holds
+             *     a product of the listing, with its own tick dropped, in the order the Offers were made; a ticked Offer stays at 0. Empty for a
+             *     listing with no PACMS.Business.DTO.Storefront.Product.StorefrontProductsFilterDTO.CampaignSlug.
+             */
+            offers: components["schemas"]["StorefrontOfferWithCountDTO"][];
+        };
+        /**
+         * @description The Company whose Company buyer the account is: its name in PACMS and its PIB. The RS checkout fills the PIB from it and shows
+         *     "<name> · vaš nalog firme" under the PIB, with no call to the NBS register (umbrella ADR 0416 decision 8).
+         *     Render-only response DTO: [Required] only, no StringLength (nothing validates it outbound).
+         */
+        StorefrontProfileCompanyDTO: {
+            name: string;
+            pib: string;
+        };
+        /** @description A record's id in ReadyCMS, the old store system, with the slug it has in PACMS today. */
+        StorefrontReadyCmsSlugDTO: {
+            /** Format: int32 */
+            readyCmsId: number;
+            slug: string;
+        };
+        /** @description The answer of `StorefrontRedirectsController.SlugIndexReadyCmsIds`, which says who reads it and why. */
+        StorefrontReadyCmsSlugIndexDTO: {
+            brands: components["schemas"]["StorefrontReadyCmsSlugDTO"][];
+            tags: components["schemas"]["StorefrontReadyCmsSlugDTO"][];
         };
         StorefrontReferralInfoDTO: {
             referralCode: string;
@@ -8055,6 +9299,11 @@ export interface components {
             unavailableItems: string[];
             /** Format: int32 */
             addedCount: number;
+        };
+        /** @description A retired campaign tag's slug and the campaign it became, for the storefront's 301 from the tag's old address. */
+        StorefrontRetiredCampaignTagDTO: {
+            tagSlug: string;
+            campaignSlug: string;
         };
         /** @description What the review page renders before the customer has done anything. */
         StorefrontReviewRequestContextDTO: {
@@ -8111,6 +9360,20 @@ export interface components {
         StorefrontSearchSuggestionsDTO: {
             categories: components["schemas"]["StorefrontCategorySuggestionDTO"][];
             brands: components["schemas"]["StorefrontBrandSuggestionDTO"][];
+        };
+        /**
+         * @description A derived line as the customer last saw it in the cart, which the order submit echoes. The server reads it only to tell
+         *     whether its own lines differ, never as a line to write.
+         */
+        StorefrontSeenDerivedLineDTO: {
+            /** @description `gift` or `freepiece`, as PACMS.Business.DTO.Storefront.Checkout.StorefrontCartDerivedLineDTO.Kind. */
+            kind: string;
+            /** Format: int32 */
+            offerId: number;
+            /** Format: int64 */
+            productVariantId: number;
+            /** Format: int32 */
+            quantity: number;
         };
         StorefrontShippingTierDTO: {
             /** Format: int32 */
@@ -8297,6 +9560,7 @@ export interface components {
             hasOptedOutOfReviewEmails?: boolean;
             /** Format: double */
             loyaltyBalance: number;
+            company?: components["schemas"]["StorefrontProfileCompanyDTO"];
         };
         StorefrontWarehouseAvailabilityDTO: {
             name: string;
@@ -8442,11 +9706,64 @@ export interface components {
             /** Format: int64 */
             referredByUserId?: number | null;
             referredByUserDisplayName?: string | null;
+            /**
+             * Format: int32
+             * @description The firm whose Company buyer the account is (umbrella ADR 0416 decision 3): null for an account no person linked. An account belongs to at most one Company. Only the Company buyer link's apply writes it (`CompanyBuyerPlans`), so neither the admin's nor the profile's save of a user changes it.
+             */
+            companyId?: number | null;
+            companyDisplayName?: string | null;
         };
         VerificationTokenRequestDTO: {
             verificationCode: string;
             browserId?: string | null;
             email: string;
+        };
+        /** @description Where the browser PUTs one receipt, and the key its submit then carries. */
+        WarrantyReceiptUploadDTO: {
+            /** @description A signed link for one PUT of the receipt, with its type and its size, valid for 15 minutes. */
+            uploadUrl?: string | null;
+            /** @description The receipt's key: the submit carries it in PACMS.Business.DTO.Storefront.Warranty.WarrantyRegistrationByKeyDTO.ReceiptKey. */
+            receiptKey?: string | null;
+        };
+        /** @description The receipt a person picked: its type and size, as the browser reads them from the file. */
+        WarrantyReceiptUploadRequestDTO: {
+            /** @description The file's type: image/jpeg, image/png, image/webp or application/pdf. The PUT sends the same type. */
+            contentType: string;
+            /**
+             * Format: int64
+             * @description The file's size in bytes, at most 10 MB. The PUT sends exactly this many bytes.
+             */
+            size?: number;
+        };
+        /**
+         * @description The submit from the browser, with the key of the receipt it uploaded at pick time
+         *     (PACMS.Business.DTO.Storefront.Warranty.WarrantyReceiptUploadDTO).
+         */
+        WarrantyRegistrationByKeyDTO: {
+            /** Format: email */
+            email: string;
+            firstName: string;
+            lastName: string;
+            phoneNumber: string;
+            productSlug: string;
+            serialNumber: string;
+            /** Format: date-time */
+            purchaseDate: string;
+            dealerName?: string | null;
+            /** Format: int32 */
+            brandId?: number | null;
+            /** @description Alternative to BrandId for presentational websites that don't have access to brand IDs. */
+            brandSlug?: string | null;
+            companyPib?: string | null;
+            /** @description The key the upload link answered (PACMS.Business.DTO.Storefront.Warranty.WarrantyReceiptUploadDTO.ReceiptKey). */
+            receiptKey: string;
+            /**
+             * Format: uuid
+             * @description The form's own id, the same on each submit of one form: a second submit with it saves nothing, queues no
+             *     second mail, and answers as the first did. It also names the receipt's stored key. A request without it is
+             *     refused with 400.
+             */
+            formId: string;
         };
         WarrantyRegistrationResultDTO: {
             message?: string | null;

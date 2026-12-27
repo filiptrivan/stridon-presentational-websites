@@ -10,7 +10,8 @@ import { TEST_SERIAL_PREFIX } from "./fixtures/warranty";
 
 const API_URL = process.env.API_URL || "http://localhost:5000";
 const API_KEY = process.env.PACMS_API_KEY;
-// DCK's own key, not the Scripts' key: see postWarrantyRegistration in storefront-client.ts.
+// CI sends the Scripts' key under this name. Never read PACMS_SCRIPTS_API_KEY itself:
+// apps/dck/.env.local holds it, so a local run would write real registrations to production.
 
 // A real inbox: each successful run sends an actual DCK confirmation e-mail with the receipt
 // attached, and that delivery is itself part of what the suite proves. It is deliberately NOT the
