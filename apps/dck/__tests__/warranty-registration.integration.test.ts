@@ -10,9 +10,8 @@ import { TEST_SERIAL_PREFIX } from "./fixtures/warranty";
 
 const API_URL = process.env.API_URL || "http://localhost:5000";
 const API_KEY = process.env.PACMS_API_KEY;
-// Any valid API key passes here, and CI sets this name to the Scripts' key. Never read
-// PACMS_SCRIPTS_API_KEY itself: apps/dck/.env.local holds it, so a local run would write real
-// registrations to production. With no PACMS_API_KEY, apiKey() below throws.
+// CI sends the Scripts' key under this name. Never read PACMS_SCRIPTS_API_KEY itself:
+// apps/dck/.env.local holds it, so a local run would write real registrations to production.
 
 // A real inbox: each successful run sends an actual DCK confirmation e-mail with the receipt
 // attached, and that delivery is itself part of what the suite proves. It is deliberately NOT the

@@ -1,14 +1,13 @@
 diff --git a/.github/workflows/test.yml b/.github/workflows/test.yml
-index af107e6..207f39b 100644
+index af107e6..f61229a 100644
 --- a/.github/workflows/test.yml
 +++ b/.github/workflows/test.yml
-@@ -84,7 +84,9 @@ jobs:
+@@ -84,7 +84,8 @@ jobs:
      runs-on: ubuntu-24.04
      env:
        API_URL: ${{ secrets.API_URL }}
 -      PACMS_API_KEY: ${{ secrets.PACMS_API_KEY }}
-+      # The warranty test reads its key by this name. The warranty submit takes any valid API key, so CI
-+      # sends the Scripts' key here too.
++      # The warranty test reads its key by this name, and CI sends the Scripts' key.
 +      PACMS_API_KEY: ${{ secrets.PACMS_SCRIPTS_API_KEY }}
        # read() in dto-shape.integration.test.ts sends it, so its reads pass the gate (pacms-workspace#2144).
        PACMS_SCRIPTS_API_KEY: ${{ secrets.PACMS_SCRIPTS_API_KEY }}
