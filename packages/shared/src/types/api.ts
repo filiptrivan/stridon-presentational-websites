@@ -1023,6 +1023,252 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/Storefront/LiveCampaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The campaigns with a live run, for `/akcije`, by their sort order. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontCampaignCardDTO"][];
+                        "application/json": components["schemas"]["StorefrontCampaignCardDTO"][];
+                        "text/json": components["schemas"]["StorefrontCampaignCardDTO"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/CampaignBySlug": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A campaign's page: its live run and Offers, or, when no run lives, its ended state with the live campaigns. Not found for no
+         *     campaign at slug, and for one whose runs have not started.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    slug?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontCampaignPageDTO"];
+                        "application/json": components["schemas"]["StorefrontCampaignPageDTO"];
+                        "text/json": components["schemas"]["StorefrontCampaignPageDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/OfferBySlug": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An Offer's page header. When its `Ended` is true, the storefront answers 302 to its campaign. Not found for no such Offer
+         *     in a started run of the campaign.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    campaignSlug?: string;
+                    offerSlug?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontOfferPageDTO"];
+                        "application/json": components["schemas"]["StorefrontOfferPageDTO"];
+                        "text/json": components["schemas"]["StorefrontOfferPageDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/CampaignContent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The live runs' top strip lines and home slider banners, and the brand taglines of their Offers. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontCampaignContentDTO"];
+                        "application/json": components["schemas"]["StorefrontCampaignContentDTO"];
+                        "text/json": components["schemas"]["StorefrontCampaignContentDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/RetiredCampaignTags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Each retired campaign tag's slug and the campaign it became, for the 301 from the tag's old address. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontRetiredCampaignTagDTO"][];
+                        "application/json": components["schemas"]["StorefrontRetiredCampaignTagDTO"][];
+                        "text/json": components["schemas"]["StorefrontRetiredCampaignTagDTO"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/Storefront/RecordCardPageStep": {
         parameters: {
             query?: never;
@@ -5627,6 +5873,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/Storefront/SitemapCampaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The campaign pages: `/akcije/<campaign>` for every campaign that has started, ended ones too, and
+         *     `/akcije/<campaign>/<offer>` only while its run lives.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SitemapCampaignEntryDTO"][];
+                        "application/json": components["schemas"]["SitemapCampaignEntryDTO"][];
+                        "text/json": components["schemas"]["SitemapCampaignEntryDTO"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/Storefront/PrerenderedBrandSlugs": {
         parameters: {
             query?: never;
@@ -6848,6 +7144,14 @@ export interface components {
             categorySlug: string;
         };
         /**
+         * @description A campaign address in the sitemap: `/akcije/<CampaignSlug>`, or `/akcije/<CampaignSlug>/<OfferSlug>` when
+         *     PACMS.Business.DTO.Storefront.Campaigns.SitemapCampaignEntryDTO.OfferSlug is set. It holds no date: a sitemap sends no row-touch stamp as its lastmod.
+         */
+        SitemapCampaignEntryDTO: {
+            campaignSlug: string;
+            offerSlug?: string | null;
+        };
+        /**
          * @description A product's sitemap entry by brand, or a tag's sitemap entry: its slug alone, for the reason of
          *     `SitemapSlugEntryDTO`. It has that class's shape, but keeps its own name: dck and sg-tools name the schema
          *     `SitemapEntryDTO` (stridon-presentational-websites main 286d4c2, `packages/shared/src/types/products.ts`,
@@ -7093,6 +7397,104 @@ export interface components {
              */
             productCount: number;
         };
+        /** @description A live run's home slider banner, which links to its campaign. */
+        StorefrontCampaignBannerDTO: {
+            campaignName: string;
+            campaignSlug: string;
+            imageUrl: string;
+        };
+        /** @description A brand's page line from a live Offer, which links to the Offer. */
+        StorefrontCampaignBrandTaglineDTO: {
+            brandSlug: string;
+            tagline: string;
+            campaignSlug: string;
+            offerSlug: string;
+        };
+        /**
+         * @description A live <b>Campaign</b>'s card on `/akcije` (umbrella `glossary/discounts-and-promotions.md`), with the dates of its live
+         *     <b>Campaign run</b>.
+         */
+        StorefrontCampaignCardDTO: {
+            name: string;
+            /** @description Its address segment: `/akcije/<Slug>`. */
+            slug: string;
+            /** @description The live run's card image; null when it has none. */
+            cardImageUrl?: string | null;
+            /**
+             * Format: date-time
+             * @description When the live run started, in UTC.
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description When the live run ends, in UTC; null for a run with no end.
+             */
+            endsAt?: string | null;
+            /** @description The live run lasts until its members sell out (`Traje do isteka zaliha`). */
+            untilSoldOut: boolean;
+        };
+        /**
+         * @description What the live campaigns add to every page: their top strip lines, their home slider banners and their brand taglines, each
+         *     only while its run lives.
+         */
+        StorefrontCampaignContentDTO: {
+            /** @description One line per live run that has one, by the campaigns' order. */
+            topStrips: components["schemas"]["StorefrontCampaignStripDTO"][];
+            /** @description One banner per live run that has one, by the campaigns' order. */
+            sliderBanners: components["schemas"]["StorefrontCampaignBannerDTO"][];
+            /** @description One tagline per brand, from the newest live Offer that gives that brand one. */
+            brandTaglines: components["schemas"]["StorefrontCampaignBrandTaglineDTO"][];
+        };
+        /** @description An ended <b>Campaign</b>: when its last run ended, and the campaigns that run now. */
+        StorefrontCampaignEndedDTO: {
+            /**
+             * Format: date-time
+             * @description When the last run ended, in UTC (`Crni novembar je završen 30. 11. 2026.`).
+             */
+            endedAt: string;
+            /** @description The live campaigns' cards, as `/akcije` lists them. */
+            liveCampaigns: components["schemas"]["StorefrontCampaignCardDTO"][];
+        };
+        /**
+         * @description A <b>Campaign</b>'s page, `/akcije/<Slug>`: its live run with its Offers, or, when no run lives, PACMS.Business.DTO.Storefront.Campaigns.StorefrontCampaignPageDTO.Ended.
+         *     Exactly one of PACMS.Business.DTO.Storefront.Campaigns.StorefrontCampaignPageDTO.Run and PACMS.Business.DTO.Storefront.Campaigns.StorefrontCampaignPageDTO.Ended is set.
+         */
+        StorefrontCampaignPageDTO: {
+            name: string;
+            slug: string;
+            run?: components["schemas"]["StorefrontCampaignRunDTO"];
+            ended?: components["schemas"]["StorefrontCampaignEndedDTO"];
+        };
+        /** @description A live <b>Campaign run</b> as its campaign's page shows it. */
+        StorefrontCampaignRunDTO: {
+            /**
+             * Format: date-time
+             * @description In UTC.
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description In UTC; null for a run with no end.
+             */
+            endsAt?: string | null;
+            untilSoldOut: boolean;
+            /** @description The top strip's line while the run lives. */
+            topStripLine?: string | null;
+            /** @description The home slider's banner while the run lives. */
+            sliderBannerImageUrl?: string | null;
+            /** @description The run's Offers as cards, in the order they were made. */
+            offers: components["schemas"]["StorefrontOfferCardDTO"][];
+        };
+        /** @description A live run's top strip line, which links to its campaign. */
+        StorefrontCampaignStripDTO: {
+            campaignSlug: string;
+            line: string;
+            /**
+             * Format: date-time
+             * @description In UTC; null for a run with no end.
+             */
+            endsAt?: string | null;
+        };
         /**
          * @description A variant as PACMS.Business.DTO.Storefront.Product.StorefrontProductCardWithVariantsDTO carries it: its id and its price. The wishlist
          *     drops an id that no variant answers, and shows a price drop.
@@ -7142,6 +7544,18 @@ export interface components {
              */
             isCompanyOrder?: boolean | null;
             /**
+             * @description The lines the cart derived from the live Offers (umbrella ADR 0280): gifts, and the free pieces of each 1+1 line. The
+             *     submit echoes them as its `SeenDerivedLines`. PACMS.Business.DTO.Storefront.Checkout.StorefrontCartDTO.Subtotal holds none of them.
+             *     The cart always sends it. It is not `[Required]`: the storefront builds a cart of its own (its empty cart),
+             *     and a required field breaks that build until it sets the field (umbrella ADR 0299 decision 4, add before move).
+             */
+            derivedLines?: components["schemas"]["StorefrontCartDerivedLineDTO"][] | null;
+            /**
+             * @description Each live gift over a cart amount the cart holds members of, with what is still missing for its next gift. Not
+             *     `[Required]`, for the reason PACMS.Business.DTO.Storefront.Checkout.StorefrontCartDTO.DerivedLines gives.
+             */
+            offerAmounts?: components["schemas"]["StorefrontCartOfferAmountDTO"][] | null;
+            /**
              * Format: double
              * @description Final customer-facing total (post discount). The single number to display and charge.
              */
@@ -7177,6 +7591,47 @@ export interface components {
              *     fold, and for a source cart a sign-in merged away (CartService.RecoverCart says why).
              */
             deadRecoveryLink?: string | null;
+        };
+        /**
+         * @description A line the cart derived from a live Offer (umbrella ADR 0280; `Services.Campaigns.CartOffers`): a gift, or the free
+         *     pieces of a 1+1 line. It has no quantity control, and costs nothing: its full price with a 100% gift discount. The
+         *     server derives it at every cart change; the browser never sends one.
+         */
+        StorefrontCartDerivedLineDTO: {
+            /** @description `gift` or `freepiece`. A `freepiece` line belongs to the cart line of the same variant. */
+            kind: string;
+            /** Format: int32 */
+            offerId: number;
+            offerName: string;
+            /** Format: int64 */
+            productVariantId: number;
+            /** Format: int32 */
+            quantity: number;
+            /**
+             * Format: int32
+             * @description The pieces the Offer gives; above PACMS.Business.DTO.Storefront.Checkout.StorefrontCartDerivedLineDTO.Quantity while fewer gifts can be ordered ("Poklona ima još 2").
+             */
+            wantedQuantity: number;
+            /**
+             * Format: double
+             * @description The full price of one piece, which the cart shows struck.
+             */
+            fullUnitPrice: number;
+            /**
+             * Format: double
+             * @description The gift discount: the line's whole full price.
+             */
+            giftDiscount: number;
+            /**
+             * Format: int64
+             * @description The paid cart line whose pieces earn it; null for a gift over a cart amount.
+             */
+            earnedByProductVariantId?: number | null;
+            productTitle: string;
+            productSlug: string;
+            sku: string;
+            brandName?: string | null;
+            imageUrl?: string | null;
         };
         StorefrontCartDiscountDTO: {
             code: string;
@@ -7280,6 +7735,28 @@ export interface components {
              *                 item raised the delivery bracket. Sibling of PACMS.Business.DTO.Storefront.Checkout.StorefrontCartItemDTO.IsAooso.
              */
             isBulky: boolean;
+        };
+        /**
+         * @description A gift over a cart amount as the cart counts it: the Offer's members' amount after the discount code, with VAT, in whole
+         *     dinars, the gifts it earns, and what is still missing for the next ("Još 2.300 RSD Wiha alata do poklona").
+         */
+        StorefrontCartOfferAmountDTO: {
+            /** Format: int32 */
+            offerId: number;
+            offerName: string;
+            /** Format: int64 */
+            giftProductVariantId: number;
+            /**
+             * Format: double
+             * @description The amount that earns one gift.
+             */
+            amount: number;
+            /** Format: double */
+            counted: number;
+            /** Format: int32 */
+            gifts: number;
+            /** Format: double */
+            missingForNext: number;
         };
         StorefrontCatalogBrandDTO: {
             /** Format: int32 */
@@ -7636,6 +8113,72 @@ export interface components {
             /** Format: int32 */
             totalRecords?: number;
         };
+        /** @description An <b>Offer</b>'s card on its campaign's page. It names no kind (spec pacms-workspace#3585, the campaign page). */
+        StorefrontOfferCardDTO: {
+            name: string;
+            /** @description Its address segment under its campaign's: `/akcije/<campaign>/<Slug>`. */
+            slug: string;
+            cardImageUrl?: string | null;
+        };
+        /**
+         * @description One derived line that differs at submit from what the customer saw: a gift gone or fewer (PACMS.Business.DTO.Storefront.Checkout.StorefrontOfferChangeDTO.OfferEnded
+         *     false: "Poklon više nije dostupan"), an Offer ended ("Ponuda je završena"), or a line new or grown.
+         */
+        StorefrontOfferChangeDTO: {
+            kind: string;
+            /** Format: int32 */
+            offerId: number;
+            /** @description The Offer's name; null when the Offer no longer exists. */
+            offerName?: string | null;
+            /** Format: int64 */
+            productVariantId: number;
+            /** Format: int32 */
+            seenQuantity: number;
+            /** Format: int32 */
+            newQuantity: number;
+            /** @description True when the Offer no longer lives for this cart: its run ended, or its member left. */
+            offerEnded: boolean;
+        };
+        /** @description A gift Offer's gift, as the buy box names and links it. */
+        StorefrontOfferGiftDTO: {
+            /** Format: int64 */
+            productVariantId: number;
+            /** @description The gift's own product page. */
+            slug: string;
+            /** @description The gift's title without the code at its end (`GiftProductQueries.TitleWithoutCodeOf`). */
+            titleWithoutCode: string;
+        };
+        /**
+         * @description An <b>Offer</b>'s page, `/akcije/<CampaignSlug>/<Slug>`. Its products are the listing's, filtered by its campaign
+         *     and its own address. When PACMS.Business.DTO.Storefront.Campaigns.StorefrontOfferPageDTO.Ended, its run no longer lives, and the storefront answers 302 to its campaign.
+         */
+        StorefrontOfferPageDTO: {
+            name: string;
+            slug: string;
+            cardImageUrl?: string | null;
+            campaignName: string;
+            campaignSlug: string;
+            /**
+             * Format: date-time
+             * @description The run's start, in UTC.
+             */
+            startsAt: string;
+            /**
+             * Format: date-time
+             * @description The run's end, in UTC; null for a run with no end.
+             */
+            endsAt?: string | null;
+            untilSoldOut: boolean;
+            /** @description No run that holds the Offer lives now. */
+            ended: boolean;
+        };
+        /** @description An <b>Offer</b> in the listing's Ponuda facet: its name and how many of the listing's products it holds. */
+        StorefrontOfferWithCountDTO: {
+            name: string;
+            slug: string;
+            /** Format: int32 */
+            productCount: number;
+        };
         StorefrontOrderDTO: {
             /** Format: int64 */
             id: number;
@@ -7990,6 +8533,13 @@ export interface components {
             companyPib?: string | null;
             /** Format: double */
             expectedTotal: number;
+            /**
+             * @description The derived lines the customer last saw (the cart's `DerivedLines`), the consent for the gifts and free pieces
+             *     as PACMS.Business.DTO.Storefront.Checkout.StorefrontPlaceOrderDTO.ExpectedTotal is for the money. The submit derives its own lines on the server; when they differ,
+             *     it answers `OffersChanged` and writes no order. Null from a storefront that shows no derived line yet: the
+             *     submit then asks no consent for them.
+             */
+            seenDerivedLines?: components["schemas"]["StorefrontSeenDerivedLineDTO"][] | null;
         };
         StorefrontPlaceOrderResultDTO: {
             orderNumber?: string | null;
@@ -8001,6 +8551,14 @@ export interface components {
             priceChanged: boolean;
             /** Format: double */
             newTotal?: number | null;
+            /**
+             * @description True when the derived lines of the submit differ from the ones the customer saw (`SeenDerivedLines`): NO order
+             *     was placed. The client shows PACMS.Business.DTO.Storefront.Checkout.StorefrontPlaceOrderResultDTO.OfferChanges, re-renders the fresh cart, and submits again on the
+             *     customer's confirm (umbrella ADR 0280; edge cases G6, G7, Z3).
+             */
+            offersChanged: boolean;
+            /** @description Each derived line that differs; empty unless PACMS.Business.DTO.Storefront.Checkout.StorefrontPlaceOrderResultDTO.OffersChanged. */
+            offerChanges: components["schemas"]["StorefrontOfferChangeDTO"][];
         };
         /** @description Product count for a specific price range bucket (e.g., "0-5000", "5000-10000"). */
         StorefrontPriceRangeCountDTO: {
@@ -8081,6 +8639,7 @@ export interface components {
             stickerFirstLine?: string | null;
             /** @description The sticker's second line: what earns it or what it is worth (PACMS.Business.Entities.Product.StickerSecondLine). */
             stickerSecondLine?: string | null;
+            offer?: components["schemas"]["StorefrontProductOfferDTO"];
             brandName: string;
             /**
              * @description Null when the brand has no image. See ADR 0031 (an absent image is no media row, never a
@@ -8190,6 +8749,7 @@ export interface components {
             stickerFirstLine?: string | null;
             /** @description The sticker's second line: what earns it or what it is worth (PACMS.Business.Entities.Product.StickerSecondLine). */
             stickerSecondLine?: string | null;
+            offer?: components["schemas"]["StorefrontProductOfferDTO"];
             brandName: string;
             /**
              * @description Null when the brand has no image. See ADR 0031 (an absent image is no media row, never a
@@ -8444,6 +9004,42 @@ export interface components {
             /** Format: int32 */
             durationSeconds?: number | null;
         };
+        /**
+         * @description The live <b>Offer</b> (umbrella `glossary/discounts-and-promotions.md`) a variant shows: its sticker on the card and the
+         *     product page, its gift, and its run's end (`Services.Campaigns.ShownOffers` picks it). Added as a response-field widening
+         *     (pacms-workspace#3589): null while no live Offer holds the variant.
+         */
+        StorefrontProductOfferDTO: {
+            /**
+             * @description What it gives: `price`, `giftwitharticle`, `oneplusone` or `giftovercartamount`
+             *     (PACMS.Business.Enums.EnumWire of PACMS.Business.Enums.OfferKind).
+             */
+            kind: string;
+            name: string;
+            /** @description Its address segment: `/akcije/<CampaignSlug>/<Slug>`. */
+            slug: string;
+            campaignName: string;
+            campaignSlug: string;
+            /** @description The Offer sticker's image; null when the Offer has none. */
+            stickerImageUrl?: string | null;
+            /** @description The sticker's first line: what the buyer gets. */
+            stickerFirstLine?: string | null;
+            /** @description The sticker's second line: what earns it. */
+            stickerSecondLine?: string | null;
+            gift?: components["schemas"]["StorefrontOfferGiftDTO"];
+            /**
+             * Format: double
+             * @description The cart amount, in RSD, that earns one gift of a gift over a cart amount; null for another kind.
+             */
+            amount?: number | null;
+            /**
+             * Format: date-time
+             * @description When its run ends, in UTC (`Akcija traje do …`); null for a run with no end.
+             */
+            runEndsAt?: string | null;
+            /** @description Its run lasts until its members sell out (`do isteka zaliha`), which a null PACMS.Business.DTO.Storefront.Product.StorefrontProductOfferDTO.RunEndsAt alone cannot tell. */
+            untilSoldOut: boolean;
+        };
         StorefrontProductOptionGroupDTO: {
             /** Format: int32 */
             id: number;
@@ -8572,6 +9168,7 @@ export interface components {
              */
             minOrderQuantity: number;
             warehouseAvailability: components["schemas"]["StorefrontWarehouseAvailabilityDTO"][];
+            offer?: components["schemas"]["StorefrontProductOfferDTO"];
         };
         /**
          * @description A product listing request: the filters, the sort and the page of the website's product grid.
@@ -8591,6 +9188,16 @@ export interface components {
              *     widening: an older backend ignores it, which is harmless.
              */
             attributeFilters: components["schemas"]["StorefrontAttributeFilterDTO"][];
+            /**
+             * @description The campaign whose listing this is (Campaigns.Live, pacms-workspace#3589): every product with a variant in an Offer of the
+             *     campaign's live run, each once. With no live run the listing is empty. A REQUEST-FIELD widening: an older backend ignores it.
+             */
+            campaignSlug?: string | null;
+            /**
+             * @description The Offers ticked in the Ponuda facet, by their slugs; OR within the list. Read only with PACMS.Business.DTO.Storefront.Product.StorefrontProductsFilterDTO.CampaignSlug, since an
+             *     Offer's slug is unique within its run. An unknown slug narrows to nothing it names. A REQUEST-FIELD widening.
+             */
+            offerSlugs?: string[] | null;
             /**
              * Format: double
              * @description The lowest selling price to show. A product matches when its most expensive variant costs at least this much. Null means no lower bound.
@@ -8655,6 +9262,12 @@ export interface components {
              *     every candidate is under the coverage gate. Semantics: ListingFacetCounts.GetAttributeFacets.
              */
             attributeFacets: components["schemas"]["StorefrontAttributeFacetDTO"][];
+            /**
+             * @description The Ponuda facet of a campaign's listing (Campaigns.Live, pacms-workspace#3589): each Offer of the campaign's live run that holds
+             *     a product of the listing, with its own tick dropped, in the order the Offers were made; a ticked Offer stays at 0. Empty for a
+             *     listing with no PACMS.Business.DTO.Storefront.Product.StorefrontProductsFilterDTO.CampaignSlug.
+             */
+            offers: components["schemas"]["StorefrontOfferWithCountDTO"][];
         };
         /**
          * @description The Company whose Company buyer the account is: its name in PACMS and its PIB. The RS checkout fills the PIB from it and shows
@@ -8686,6 +9299,11 @@ export interface components {
             unavailableItems: string[];
             /** Format: int32 */
             addedCount: number;
+        };
+        /** @description A retired campaign tag's slug and the campaign it became, for the storefront's 301 from the tag's old address. */
+        StorefrontRetiredCampaignTagDTO: {
+            tagSlug: string;
+            campaignSlug: string;
         };
         /** @description What the review page renders before the customer has done anything. */
         StorefrontReviewRequestContextDTO: {
@@ -8742,6 +9360,20 @@ export interface components {
         StorefrontSearchSuggestionsDTO: {
             categories: components["schemas"]["StorefrontCategorySuggestionDTO"][];
             brands: components["schemas"]["StorefrontBrandSuggestionDTO"][];
+        };
+        /**
+         * @description A derived line as the customer last saw it in the cart, which the order submit echoes. The server reads it only to tell
+         *     whether its own lines differ, never as a line to write.
+         */
+        StorefrontSeenDerivedLineDTO: {
+            /** @description `gift` or `freepiece`, as PACMS.Business.DTO.Storefront.Checkout.StorefrontCartDerivedLineDTO.Kind. */
+            kind: string;
+            /** Format: int32 */
+            offerId: number;
+            /** Format: int64 */
+            productVariantId: number;
+            /** Format: int32 */
+            quantity: number;
         };
         StorefrontShippingTierDTO: {
             /** Format: int32 */
