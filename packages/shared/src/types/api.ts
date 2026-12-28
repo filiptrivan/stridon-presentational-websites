@@ -4609,6 +4609,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/Storefront/StockByLocation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stock by location (umbrella ADR 0407): the exact Available stock of each variant of the product at each Location, for a
+         *     signed-in Company buyer or a team member. Every other signed-in person, and every API key, gets the viewer "none" with no
+         *     counts. That is a normal 200, since the product page asks for every signed-in customer.
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description The product's id. */
+                    productId: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["StorefrontStockByLocationDTO"];
+                        "application/json": components["schemas"]["StorefrontStockByLocationDTO"];
+                        "text/json": components["schemas"]["StorefrontStockByLocationDTO"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/Storefront/SlugIndex/Products": {
         parameters: {
             query?: never;
@@ -7304,6 +7358,11 @@ export interface components {
              *                 placeholder).
              */
             imageUrl?: string | null;
+            /**
+             * Format: int32
+             * @description The stored width of the image in pixels, as PACMS.Business.DTO.Storefront.Product.StorefrontProductCardDTO.ImageWidth.
+             */
+            imageWidth?: number | null;
             hasProducts?: boolean | null;
         };
         /**
@@ -7546,6 +7605,8 @@ export interface components {
             /**
              * @description The lines the cart derived from the live Offers (umbrella ADR 0280): gifts, and the free pieces of each 1+1 line. The
              *     submit echoes them as its `SeenDerivedLines`. PACMS.Business.DTO.Storefront.Checkout.StorefrontCartDTO.Subtotal holds none of them.
+             *     A 1+1 line of one piece has a `freepiece` line whose quantity is 0, so the browser knows of the 1+1 before the
+             *     second piece. The storefront leaves a line of quantity 0 out of the submit.
              *     The cart always sends it. It is not `[Required]`: the storefront builds a cart of its own (its empty cart),
              *     and a required field breaks that build until it sets the field (umbrella ADR 0299 decision 4, add before move).
              */
@@ -7788,6 +7849,11 @@ export interface components {
              *                 placeholder).
              */
             imageUrl?: string | null;
+            /**
+             * Format: int32
+             * @description The stored width of the image in pixels, as PACMS.Business.DTO.Storefront.Product.StorefrontProductCardDTO.ImageWidth.
+             */
+            imageWidth?: number | null;
             subCategories: components["schemas"]["StorefrontCategoryCardDTO"][];
         };
         StorefrontCategoryDTO: {
@@ -7800,6 +7866,11 @@ export interface components {
              *                 placeholder).
              */
             imageUrl?: string | null;
+            /**
+             * Format: int32
+             * @description The stored width of the image in pixels, as PACMS.Business.DTO.Storefront.Product.StorefrontProductCardDTO.ImageWidth.
+             */
+            imageWidth?: number | null;
             htmlDescription?: string | null;
             metaTitle?: string | null;
             /**
@@ -8088,6 +8159,16 @@ export interface components {
             /** Format: int32 */
             productCount: number;
         };
+        /** @description A variant's Available stock at one Location. */
+        StorefrontLocationStockDTO: {
+            /**
+             * Format: int32
+             * @description The Location's id: an In-store stock row's or a warehouse card's `warehouseId`.
+             */
+            warehouseId: number;
+            /** Format: int32 */
+            availableStock: number;
+        };
         StorefrontLoyaltyBalanceDTO: {
             /** Format: double */
             balance: number;
@@ -8172,13 +8253,6 @@ export interface components {
             /** @description No run that holds the Offer lives now. */
             ended: boolean;
         };
-        /** @description An <b>Offer</b> in the listing's Ponuda facet: its name and how many of the listing's products it holds. */
-        StorefrontOfferWithCountDTO: {
-            name: string;
-            slug: string;
-            /** Format: int32 */
-            productCount: number;
-        };
         StorefrontOrderDTO: {
             /** Format: int64 */
             id: number;
@@ -8248,6 +8322,13 @@ export interface components {
             pickupLocationOpeningHoursWeekdays?: string | null;
             pickupLocationOpeningHoursSaturday?: string | null;
             pickupLocationOpeningHoursSunday?: string | null;
+            /**
+             * @description True when the order is collected at a Company buyer pickup location (umbrella ADR 0407 decision 7). It is a
+             *     warehouse, so the order pages never call it a store.
+             *     The read always sends it. Why it is not `[Required]`:
+             *     PACMS.Business.DTO.Storefront.Checkout.StorefrontPickupLocationDTO.IsCompanyBuyerPickupLocation.
+             */
+            isCompanyBuyerPickupLocation?: boolean;
             shippingTierName?: string | null;
             /**
              * @description The order priced in a bulky ("kabasta roba") tier — confirmation/detail render
@@ -8451,7 +8532,7 @@ export interface components {
             transactionTime?: string | null;
         };
         /**
-         * @description A pickup store offered in the checkout store picker, with a cart-level availability signal.
+         * @description A pickup location offered in the checkout picker, with a cart-level availability signal.
          *     Render-only response DTO — [Required] only, no StringLength (nothing validates it outbound).
          */
         StorefrontPickupLocationDTO: {
@@ -8468,6 +8549,13 @@ export interface components {
             latitude?: number | null;
             /** Format: double */
             longitude?: number | null;
+            /**
+             * @description True for a location only a Company buyer or an operator may choose (umbrella ADR 0407 decision 7). It is a
+             *     warehouse, so the checkout never calls it a store.
+             *     The picker always sends it. It is not `[Required]`: the storefront builds a pickup location of its own in its
+             *     tests, and a required field breaks that build until it sets the field (umbrella ADR 0299 decision 4, add before move).
+             */
+            isCompanyBuyerPickupLocation?: boolean;
             /**
              * @description True when every line of the caller's active cart
              *     has warehouse stock >= the required quantity at this store — "available today".
@@ -8628,6 +8716,11 @@ export interface components {
              */
             imageUrl?: string | null;
             /**
+             * Format: int32
+             * @description The stored width of the image in pixels, so the storefront offers no wider file; null when none is stored.
+             */
+            imageWidth?: number | null;
+            /**
              * @description The product's <b>Offer sticker</b> (umbrella `GLOSSARY.md`), its own or a tag's
              *     (`StorefrontProductProjection.SelectProductRawData`); null when it has none. Carried whether or not
              *     the product can be ordered: hiding it then is the storefront's call.
@@ -8737,6 +8830,11 @@ export interface components {
              *                 placeholder).
              */
             imageUrl?: string | null;
+            /**
+             * Format: int32
+             * @description The stored width of the image in pixels, so the storefront offers no wider file; null when none is stored.
+             */
+            imageWidth?: number | null;
             /**
              * @description The product's <b>Offer sticker</b> (umbrella `GLOSSARY.md`), its own or a tag's
              *     (`StorefrontProductProjection.SelectProductRawData`); null when it has none. Carried whether or not
@@ -9194,8 +9292,9 @@ export interface components {
              */
             campaignSlug?: string | null;
             /**
-             * @description The Offers ticked in the Ponuda facet, by their slugs; OR within the list. Read only with PACMS.Business.DTO.Storefront.Product.StorefrontProductsFilterDTO.CampaignSlug, since an
-             *     Offer's slug is unique within its run. An unknown slug narrows to nothing it names. A REQUEST-FIELD widening.
+             * @description The Offers the listing narrows to, by their slugs; OR within the list. An Offer's page sends its one Offer. Read only
+             *     with PACMS.Business.DTO.Storefront.Product.StorefrontProductsFilterDTO.CampaignSlug, since an Offer's slug is unique within its run. An unknown slug narrows to nothing it names. A
+             *     REQUEST-FIELD widening.
              */
             offerSlugs?: string[] | null;
             /**
@@ -9262,12 +9361,6 @@ export interface components {
              *     every candidate is under the coverage gate. Semantics: ListingFacetCounts.GetAttributeFacets.
              */
             attributeFacets: components["schemas"]["StorefrontAttributeFacetDTO"][];
-            /**
-             * @description The Ponuda facet of a campaign's listing (Campaigns.Live, pacms-workspace#3589): each Offer of the campaign's live run that holds
-             *     a product of the listing, with its own tick dropped, in the order the Offers were made; a ticked Offer stays at 0. Empty for a
-             *     listing with no PACMS.Business.DTO.Storefront.Product.StorefrontProductsFilterDTO.CampaignSlug.
-             */
-            offers: components["schemas"]["StorefrontOfferWithCountDTO"][];
         };
         /**
          * @description The Company whose Company buyer the account is: its name in PACMS and its PIB. The RS checkout fills the PIB from it and shows
@@ -9432,6 +9525,18 @@ export interface components {
             member?: string | null;
         };
         /**
+         * @description Stock by location (umbrella ADR 0407): the exact Available stock of each variant of one product at each Location, for a
+         *     Company buyer or a team member. Every other signed-in person gets the viewer "none" and two empty lists.
+         */
+        StorefrontStockByLocationDTO: {
+            /** @description Who reads it: "companyBuyer", "teamMember" or "none" (PACMS.Business.DTO.Storefront.Product.StockByLocationViewers). */
+            viewer: string;
+            /** @description Every variant of the product, so the panel follows a variant change with no second call. */
+            variants: components["schemas"]["StorefrontVariantStockByLocationDTO"][];
+            /** @description The cards of the Locations that the product page's In-store stock rows do not show: the Main warehouse, then the Leštane warehouse. */
+            warehouses: components["schemas"]["StorefrontWarehouseCardDTO"][];
+        };
+        /**
          * @description A <b>Sub-promotion</b> (umbrella `GLOSSARY.md`) as its Sub-promotion hub tag's page draws it: the fields of
          *     /akcije's tag card, never the whole tag. Not PACMS.Business.DTO.Storefront.Catalog.StorefrontTagCardDTO, the tags index's, which has no discount.
          */
@@ -9562,7 +9667,20 @@ export interface components {
             loyaltyBalance: number;
             company?: components["schemas"]["StorefrontProfileCompanyDTO"];
         };
+        /** @description One variant's Available stock at every Location. */
+        StorefrontVariantStockByLocationDTO: {
+            /** Format: int64 */
+            variantId: number;
+            locations: components["schemas"]["StorefrontLocationStockDTO"][];
+        };
         StorefrontWarehouseAvailabilityDTO: {
+            /**
+             * Format: int32
+             * @description A pickup location's id, by which the storefront finds its count in Stock by location
+             *     (PACMS.Business.DTO.Storefront.Product.StorefrontLocationStockDTO.WarehouseId). Null on a non-pickup row. Optional, so the storefront
+             *     deploys before or after the backend that fills it.
+             */
+            warehouseId?: number | null;
             name: string;
             isPickupLocation: boolean;
             inStock: boolean;
@@ -9576,6 +9694,18 @@ export interface components {
             latitude?: number | null;
             /** Format: double */
             longitude?: number | null;
+        };
+        /** @description What a warehouse's card shows, from its Location row. A row with no address or hours leaves those fields empty. */
+        StorefrontWarehouseCardDTO: {
+            /** Format: int32 */
+            warehouseId: number;
+            /** @description The name customers see. */
+            name: string;
+            address?: string | null;
+            /** @description A display value with no day label, as the other two hours fields (PACMS.Business.Entities.Warehouse.OpeningHoursWeekdays). */
+            openingHoursWeekdays?: string | null;
+            openingHoursSaturday?: string | null;
+            openingHoursSunday?: string | null;
         };
         /**
          * @description A product's Warranty facts as the product page's warranty block reads them (`ProductWarrantyFacts`): a line for
