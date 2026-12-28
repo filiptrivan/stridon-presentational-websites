@@ -1,0 +1,23 @@
+diff --git a/.github/workflows/no-task-lists.yml b/.github/workflows/no-task-lists.yml
+new file mode 100644
+index 0000000..6250863
+--- /dev/null
++++ b/.github/workflows/no-task-lists.yml
+@@ -0,0 +1,17 @@
++name: No task lists
++
++# Refuses a todo*.md file and a TODO, FIXME or XXX comment, by ci-workflows' reusable
++# no-task-lists.yml. It runs on no push to main: the Merge queue runs the same check on the merged
++# tree before the push (.pre-push-checks.json, `no task lists`).
++
++on:
++  pull_request:
++
++permissions:
++  contents: read
++
++jobs:
++  no-task-lists:
++    # It skips afk/ and session/ pull requests, as workflow-policy.yml does.
++    if: ${{ !(startsWith(github.head_ref, 'afk/') || startsWith(github.head_ref, 'session/')) }}
++    uses: filiptrivan/ci-workflows/.github/workflows/no-task-lists.yml@main
