@@ -7693,6 +7693,11 @@ export interface components {
             sku: string;
             brandName?: string | null;
             imageUrl?: string | null;
+            /**
+             * @description Whether this line is paid first (PACMS.Business.DTO.Storefront.Checkout.StorefrontCartItemDTO.IsPaidInAdvance). A gift can be the only such line
+             *     of a cart, and it makes the whole order paid first as a paid line does.
+             */
+            isPaidInAdvance?: boolean;
         };
         StorefrontCartDiscountDTO: {
             code: string;
@@ -7796,6 +7801,12 @@ export interface components {
              *                 item raised the delivery bracket. Sibling of PACMS.Business.DTO.Storefront.Checkout.StorefrontCartItemDTO.IsAooso.
              */
             isBulky: boolean;
+            /**
+             * @description Whether this line is paid first (<b>Advance payment</b>, umbrella ADR 0441): its AOOSO variant is marked, and the cart
+             *     takes more units of it than are available. One such line, a derived one too, makes the whole order paid by card or
+             *     Bank transfer. Not `[Required]`, for the reason PACMS.Business.DTO.Storefront.Checkout.StorefrontCartDTO.DerivedLines gives: no field reads as no.
+             */
+            isPaidInAdvance?: boolean;
         };
         /**
          * @description A gift over a cart amount as the cart counts it: the Offer's members' amount after the discount code, with VAT, in whole
@@ -9230,6 +9241,13 @@ export interface components {
              *     every non-orderable variant as temporarily out, which is the less assertive claim.
              */
             hasLiveStockSource: boolean;
+            /**
+             * @description Whether a person marked the variant for <b>Advance payment</b> (umbrella `glossary/payment.md`): the stored field,
+             *     which counts only on an AOOSO variant, and while the order takes more units than we hold. The cart line's
+             *     PACMS.Business.DTO.Storefront.Checkout.StorefrontCartItemDTO.IsPaidInAdvance is the rule's answer. Optional, so the storefront deploys
+             *     before or after the backend that fills it: no field reads as no.
+             */
+            requiresAdvancePayment?: boolean;
             /**
              * @description Where the goods are when the promise is made — "onshelf" | "transfer" | "supplier"
              *     (DispatchTierCodes.WireName; the storefront mirrors these names in
