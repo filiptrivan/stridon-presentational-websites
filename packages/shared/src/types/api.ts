@@ -1182,7 +1182,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The live runs' top strip lines and home slider banners, and the brand taglines of their Offers. */
+        /** The live runs' top strip lines and the brand taglines of their Offers. */
         get: {
             parameters: {
                 query?: never;
@@ -3210,6 +3210,54 @@ export interface paths {
                         "text/plain": components["schemas"]["StorefrontCatalogDTO"][];
                         "application/json": components["schemas"]["StorefrontCatalogDTO"][];
                         "text/json": components["schemas"]["StorefrontCatalogDTO"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiErrorDTO"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Storefront/WithdrawalForm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The Withdrawal form ("obrazac za odustanak") as a PDF, the one the order confirmation carries (pa-cms ADR 0298
+         *     decision 9). Only the shop's server reads it, and serves it on the shop's domain.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/pdf": string;
                     };
                 };
                 /** @description Error */
@@ -7456,12 +7504,6 @@ export interface components {
              */
             productCount: number;
         };
-        /** @description A live run's home slider banner, which links to its campaign. */
-        StorefrontCampaignBannerDTO: {
-            campaignName: string;
-            campaignSlug: string;
-            imageUrl: string;
-        };
         /** @description A brand's page line from a live Offer, which links to the Offer. */
         StorefrontCampaignBrandTaglineDTO: {
             brandSlug: string;
@@ -7493,14 +7535,12 @@ export interface components {
             untilSoldOut: boolean;
         };
         /**
-         * @description What the live campaigns add to every page: their top strip lines, their home slider banners and their brand taglines, each
-         *     only while its run lives.
+         * @description What the live campaigns add to every page: their top strip lines and their brand taglines, each only while its run lives.
+         *     A run's slider Banner rides the Banners read (`StorefrontMetaService.GetBannersForDisplay`).
          */
         StorefrontCampaignContentDTO: {
             /** @description One line per live run that has one, by the campaigns' order. */
             topStrips: components["schemas"]["StorefrontCampaignStripDTO"][];
-            /** @description One banner per live run that has one, by the campaigns' order. */
-            sliderBanners: components["schemas"]["StorefrontCampaignBannerDTO"][];
             /** @description One tagline per brand, from the newest live Offer that gives that brand one. */
             brandTaglines: components["schemas"]["StorefrontCampaignBrandTaglineDTO"][];
         };
@@ -7539,15 +7579,20 @@ export interface components {
             untilSoldOut: boolean;
             /** @description The top strip's line while the run lives. */
             topStripLine?: string | null;
-            /** @description The home slider's banner while the run lives. */
-            sliderBannerImageUrl?: string | null;
             /** @description The run's Offers as cards, in the order they were made. */
             offers: components["schemas"]["StorefrontOfferCardDTO"][];
         };
         /** @description A live run's top strip line, which links to its campaign. */
         StorefrontCampaignStripDTO: {
             campaignSlug: string;
+            /** @description The run's own words (`CampaignRunSaveDTO.TopStripLine`). */
             line: string;
+            /**
+             * Format: date-time
+             * @description In UTC. With the campaign's address it names the run, so a strip a customer closed stays closed for that run, and
+             *     next year's run of the same campaign shows its strip again.
+             */
+            startsAt: string;
             /**
              * Format: date-time
              * @description In UTC; null for a run with no end.
@@ -9231,7 +9276,7 @@ export interface components {
             isAooso: boolean;
             /**
              * @description Whether this variant's stock has a LIVE source of truth: it is linked to a Wings article
-             *     that Wings still has (`LiveStockSource`, pa-cms ADR 0293). It is the second fact behind the product page's
+             *     that Wings still has, and its brand is not a Stopped brand (`LiveStockSource`, pa-cms ADR 0293, umbrella ADR 0442). It is the second fact behind the product page's
              *     two non-orderable states (umbrella ADR 0004, GLOSSARY.md → Availability): a variant with
              *     no live source is NOT ON OFFER (it returns only by an operator's decision — 0,7% a
              *     month), one with a live source is TEMPORARILY OUT OF STOCK (7,9% a month, as goods
